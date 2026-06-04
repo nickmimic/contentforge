@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentForge — No-Code HTML Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-bar:#09090b; --bg-tab:#18181b; --bg-tab-active:#3f3f46;
+  --bg-main:#111113; --bg-panel:#1c1c1f; --bg-section:#242428;
+  --accent:#6366f1; --accent-hover:#4f46e5; --accent-light:#1e1b4b;
+  --text-bar:#e4e4e7; --text-muted:#71717a; --text-body:#e4e4e7; --text-label:#a1a1aa;
+  --border:#2e2e33; --border-dark:#3a3a40; --danger:#ef4444;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.5),0 4px 6px -4px rgba(0,0,0,.4);
+  --radius:6px; --font:'DM Sans',sans-serif; --font-mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--font);font-size:14px;color:var(--text-body);background:var(--bg-main)}
+
+/* MENU BAR */
+#menubar{display:flex;align-items:center;gap:2px;background:var(--bg-bar);height:38px;padding:0 8px;position:fixed;top:0;left:0;right:0;z-index:1000;border-bottom:1px solid #09090b}
+.app-logo{color:#fff;font-weight:600;font-size:13px;margin-right:12px;letter-spacing:-.3px;white-space:nowrap}
+.app-logo span{color:var(--accent)}
+.menu-item{position:relative}
+.menu-btn{background:none;border:none;color:var(--text-bar);font-family:var(--font);font-size:13px;padding:4px 10px;border-radius:4px;cursor:pointer;transition:background .15s}
+.menu-btn:hover,.menu-btn.open{background:rgba(255,255,255,.1)}
+.dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;background:#1c1c1e;border:1px solid #3a3a3c;border-radius:8px;min-width:180px;padding:4px;box-shadow:var(--shadow-lg);z-index:2000}
+.dropdown.open{display:block}
+.dd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:5px;color:#e4e4e7;font-size:13px;cursor:pointer;transition:background .12s;white-space:nowrap}
+.dd-item:hover{background:rgba(255,255,255,.08)}
+.dd-item .kbd{color:#71717a;font-family:var(--font-mono);font-size:11px}
+.dd-sep{height:1px;background:#3a3a3c;margin:3px 0}
+
+/* TAB BAR */
+#tabbar{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;background:var(--bg-tab);height:36px;padding:0 8px;position:fixed;top:38px;left:0;right:0;z-index:999;border-bottom:1px solid #09090b;scrollbar-width:thin}
+#tabbar::-webkit-scrollbar{height:3px}
+#tabbar::-webkit-scrollbar-thumb{background:#52525b;border-radius:2px}
+.tab-group{display:flex;align-items:center;gap:1px;background:rgba(255,255,255,.05);border-radius:6px;padding:2px;border:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.tab{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:12px;color:#a1a1aa;transition:all .15s;white-space:nowrap;border:none;background:none;font-family:var(--font)}
+.tab:hover{color:#e4e4e7;background:rgba(255,255,255,.07)}
+.tab.active{background:var(--bg-tab-active);color:#fff}
+.tab-close{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;font-size:11px;color:#71717a;transition:all .12s;cursor:pointer;background:none;border:none;font-family:var(--font);line-height:1}
+.tab-close:hover{background:rgba(255,255,255,.12);color:#ef4444}
+.group-sep{width:1px;background:rgba(255,255,255,.08);height:20px;margin:0 2px}
+#add-tab-btn{display:flex;align-items:center;justify-content:center;width:28px;height:26px;border-radius:5px;cursor:pointer;color:#71717a;font-size:16px;border:1px dashed #3f3f46;background:none;transition:all .15s;flex-shrink:0;margin-left:4px;font-family:var(--font)}
+#add-tab-btn:hover{color:#e4e4e7;border-color:#71717a;background:rgba(255,255,255,.05)}
+
+/* MAIN */
+#main{position:fixed;top:74px;left:0;right:0;bottom:0;overflow:hidden}
+
+/* WELCOME */
+#welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:28px;padding:40px}
+.welcome-title{font-size:26px;font-weight:600;color:var(--text-body);letter-spacing:-.5px}
+.welcome-title span{color:var(--accent)}
+.welcome-sub{color:var(--text-muted);font-size:14px;text-align:center;max-width:400px;line-height:1.6}
+.dropzone{width:100%;max-width:460px;border:2px dashed var(--border-dark);border-radius:16px;padding:40px 32px;text-align:center;transition:all .2s;cursor:pointer;background:var(--bg-panel);position:relative}
+.dropzone.dragover{border-color:var(--accent);background:var(--accent-light)}
+.dropzone-icon{font-size:36px;margin-bottom:10px}
+.dropzone-text{font-size:15px;color:var(--text-label);font-weight:500;margin-bottom:4px}
+.dropzone-sub{font-size:13px;color:var(--text-muted)}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:9px 18px;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:var(--accent-hover)}
+.recent-files{width:100%;max-width:460px}
+.recent-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:6px}
+.recent-list{display:flex;flex-direction:column;gap:2px}
+.recent-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;transition:background .12s;border:1px solid var(--border);background:var(--bg-panel)}
+.recent-item:hover{background:var(--accent-light);border-color:var(--accent)}
+.recent-item-name{font-size:13px;color:var(--text-body);font-weight:500}
+
+/* TAB VIEWS */
+.tab-view{display:none;height:100%;overflow:hidden}
+.tab-view.active{display:flex;flex-direction:column}
+
+/* CHANGES MENU */
+.changes-menu{flex:1;overflow-y:auto;padding:16px 20px 110px;background:var(--bg-main);scrollbar-width:thin;scrollbar-color:#d4d4d8 transparent}
+.changes-menu::-webkit-scrollbar{width:5px}
+.changes-menu::-webkit-scrollbar-thumb{background:#d4d4d8;border-radius:3px}
+.changes-header{margin-bottom:14px}
+.changes-header h2{font-size:15px;font-weight:600;color:var(--text-body);letter-spacing:-.3px}
+.changes-header p{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* INFO BANNER */
+.info-banner{background:#1e1b4b;border:1px solid #3730a3;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#a5b4fc;line-height:1.5}
+.info-banner strong{font-weight:600}
+
+/* ACCORDION */
+.accordion{display:flex;flex-direction:column;gap:8px}
+.acc-section{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.acc-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;transition:background .12s;user-select:none;border-bottom:1px solid transparent}
+.acc-header:hover{background:#242428}
+.acc-section.open .acc-header{border-bottom-color:var(--border)}
+.acc-icon{font-size:15px}
+.acc-title{font-size:13px;font-weight:600;color:var(--text-label);flex:1}
+.acc-el-tag{font-size:10px;font-family:var(--font-mono);background:#2a2a30;color:#94a3b8;padding:2px 6px;border-radius:4px;border:1px solid #3a3a40}
+.acc-chevron{color:var(--text-muted);font-size:11px;transition:transform .2s}
+.acc-section.open .acc-chevron{transform:rotate(180deg)}
+.acc-body{display:none;padding:14px}
+.acc-section.open .acc-body{display:block}
+
+/* FIELDS */
+.field-group{display:flex;flex-direction:column;gap:3px;margin-bottom:11px}
+.field-group:last-child{margin-bottom:0}
+.field-label{font-size:12px;font-weight:500;color:var(--text-label)}
+.field-hint{font-size:11px;color:var(--text-muted);margin-top:2px}
+.field-input{width:100%;padding:7px 10px;border:1px solid var(--border-dark);border-radius:var(--radius);font-family:var(--font);font-size:13px;color:var(--text-body);background:#1a1a1e;transition:border-color .15s,box-shadow .15s;outline:none}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+textarea.field-input{resize:vertical;min-height:66px}
+.field-input:disabled{background:#18181b;color:var(--text-muted);cursor:not-allowed}
+.field-row{display:flex;gap:8px;align-items:flex-end}
+.field-row .field-group{flex:1;margin-bottom:0}
+select.field-input{cursor:pointer}
+
+/* COLOR */
+.color-row{display:flex;gap:6px;align-items:center}
+.color-swatch{width:32px;height:32px;border-radius:6px;border:1px solid var(--border-dark);cursor:pointer;flex-shrink:0;position:relative;overflow:hidden}
+.color-swatch input[type=color]{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);opacity:0;cursor:pointer;border:none;padding:0}
+.color-text{flex:1}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.toggle-label{font-size:12px;font-weight:500;color:var(--text-label)}
+.toggle{position:relative;width:38px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#d4d4d8;border-radius:11px;cursor:pointer;transition:background .2s}
+.toggle-slider::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::after{transform:translateX(16px)}
+
+/* IMAGE UPLOAD */
+.img-upload-area{border:2px dashed var(--border-dark);border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg-section);position:relative;min-height:60px;display:flex;align-items:center;justify-content:center}
+.img-upload-area:hover{border-color:var(--accent);background:var(--accent-light)}
+.img-upload-area.has-image{border-style:solid;border-color:var(--border-dark)}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-upload-thumb{max-width:100%;max-height:72px;border-radius:4px;object-fit:contain}
+.img-upload-placeholder{color:var(--text-muted);font-size:11px;pointer-events:none}
+.upload-icon{font-size:18px;margin-bottom:2px}
+
+/* ITEM CARDS */
+.item-card{background:var(--bg-section);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:8px}
+.item-card:last-child{margin-bottom:0}
+.item-card-title{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.item-count-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.item-count-row label{font-size:12px;font-weight:500;color:var(--text-label)}
+.count-input{width:56px;padding:5px 8px;border:1px solid var(--border-dark);border-radius:var(--radius);font-family:var(--font);font-size:13px;text-align:center;outline:none;background:#1a1a1e;color:var(--text-body)}
+.count-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.subsection-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+
+/* SECTION STYLES BOX */
+.section-styles{background:var(--bg-section);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:14px}
+.section-styles-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px}
+
+/* PREVIEW */
+.preview-bar{background:#1a1a1e;border-bottom:1px solid var(--border);padding:7px 14px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);flex-shrink:0}
+.preview-dot{width:10px;height:10px;border-radius:50%}
+.preview-frame{flex:1;border:none;background:#fff;width:100%;height:100%}
+.preview-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px}
+.preview-placeholder-icon{font-size:44px;opacity:.25}
+.preview-placeholder-text{font-size:15px;color:var(--text-muted);font-weight:500}
+.preview-placeholder-sub{font-size:13px;color:#52525b;text-align:center;max-width:300px;line-height:1.5}
+
+/* LOAD BAR */
+.load-bar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(to top,var(--bg-main) 80%,transparent);padding:12px 20px 14px;z-index:100;display:none;display:none;pointer-events:none}
+.load-bar.visible{display:flex;justify-content:center;pointer-events:auto}
+.load-changes-btn{padding:11px 32px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 4px 12px rgba(99,102,241,.35);min-width:220px}
+.load-changes-btn:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:0 6px 16px rgba(99,102,241,.4)}
+.load-changes-btn:active{transform:translateY(0)}
+
+/* FIND BAR */
+#find-bar{display:none;position:fixed;top:74px;left:0;right:0;z-index:998;background:#1c1c1f;border-bottom:1px solid var(--border);padding:7px 14px;align-items:center;gap:8px}
+#find-bar.visible{display:flex}
+#find-input{flex:1;padding:6px 10px;border:1px solid var(--border-dark);border-radius:var(--radius);font-family:var(--font);font-size:13px;outline:none;background:#111113;color:var(--text-body)}
+#find-input:focus{border-color:var(--accent)}
+#find-close{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:2px}
+.highlight-find{background:#713f12;border-radius:2px;color:#fef08a}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#1c1c1f;border:1px solid var(--border);border-radius:12px;padding:24px;min-width:300px;max-width:440px;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text-body)}
+.modal p{font-size:13px;color:var(--text-muted);margin-bottom:18px;line-height:1.5}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.btn-ghost{background:none;border:1px solid var(--border-dark);border-radius:var(--radius);padding:7px 14px;font-family:var(--font);font-size:13px;cursor:pointer;color:var(--text-body);transition:background .12s}
+.btn-ghost:hover{background:var(--bg-section)}
+.btn-danger{background:var(--danger);color:#fff;border:none;border-radius:var(--radius);padding:7px 14px;font-family:var(--font);font-size:13px;cursor:pointer}
+.hidden{display:none!important}
+.disabled-block{opacity:.45;pointer-events:none}
+input[type=file].hidden-file{display:none}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:24px 16px;color:var(--text-muted);font-size:13px}
+.empty-state-icon{font-size:32px;margin-bottom:8px;opacity:.4}
+
+/* ACCORDION +/- ITEM BUTTONS */
+.acc-item-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--font);line-height:1;transition:all .12s;flex-shrink:0}
+.acc-item-btn.add-btn{background:#1a2e1a;color:#4ade80;border:1px solid #166534}
+.acc-item-btn.add-btn:hover{background:#14532d;color:#86efac}
+.acc-item-btn.remove-btn{background:#2e1a1a;color:#f87171;border:1px solid #991b1b}
+.acc-item-btn.remove-btn:hover{background:#7f1d1d;color:#fca5a5}
+.acc-confirm-row{display:inline-flex;align-items:center;gap:4px;margin-left:4px}
+.acc-confirm-box{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;transition:all .12s;white-space:nowrap}
+.acc-confirm-box.add-confirm{background:#14532d;border-color:#166534;color:#86efac}
+.acc-confirm-box.add-confirm:hover{background:#166534}
+.acc-confirm-box.remove-confirm{background:#7f1d1d;border-color:#991b1b;color:#fca5a5}
+.acc-confirm-box.remove-confirm:hover{background:#991b1b}
+
+/* SECTION +/- BUTTONS ON ACC-HEADER */
+.acc-section-btns{display:flex;gap:3px;align-items:center;margin-right:4px}
+.acc-sec-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--font);transition:all .12s}
+.acc-sec-btn.add-btn{background:#1a2e1a;color:#4ade80;border:1px solid #166534}
+.acc-sec-btn.remove-btn{background:#2e1a1a;color:#f87171;border:1px solid #991b1b}
+.acc-sec-btn:hover{opacity:.85}
+
+/* JS SECTION */
+.js-section{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);margin-top:8px}
+.js-section-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;transition:background .12s;user-select:none;border-bottom:1px solid transparent}
+.js-section-header:hover{background:#242428}
+.js-section.open .js-section-header{border-bottom-color:var(--border)}
+.js-section-chevron{color:var(--text-muted);font-size:11px;transition:transform .2s;margin-left:auto}
+.js-section.open .js-section-chevron{transform:rotate(180deg)}
+.js-section-body{display:none;padding:14px}
+.js-section.open .js-section-body{display:block}
+.js-code-block{background:#0d0d10;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:12px;color:#a5b4fc;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow-y:auto;line-height:1.6}
+.js-code-block::-webkit-scrollbar{width:5px}
+.js-code-block::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}
+.js-script-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;margin-top:10px}
+.js-script-label:first-child{margin-top:0}
+
+/* VIEW EXPAND/MINIMIZE BUTTONS */
+.view-accordion-controls{display:flex;gap:6px;margin-bottom:12px}
+.view-ctrl-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;border:1px solid var(--border-dark);background:var(--bg-panel);color:var(--text-label);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;transition:all .12s}
+.view-ctrl-btn:hover{background:var(--bg-section);border-color:var(--accent);color:var(--text-body)}
+
+/* ITEM CARD HEADER ROW */
+.item-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.item-card-header .item-card-title{margin-bottom:0}
+
+/* FIELD-LEVEL +/- BUTTONS */
+.field-group-wrap{display:flex;flex-direction:column;gap:3px;margin-bottom:11px}
+.field-group-wrap:last-child{margin-bottom:0}
+.field-group-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.field-group-header .field-label{flex:1;margin:0}
+.field-btns{display:flex;gap:3px;flex-shrink:0}
+
+/* FULL CODE BUTTON & OVERLAY */
+.full-code-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:5px;border:1px solid var(--border-dark);background:var(--bg-section);color:var(--text-muted);font-family:var(--font);font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;margin-top:10px}
+.full-code-btn:hover{background:#2a2a30;border-color:var(--accent);color:var(--text-body)}
+.style-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:5px;border:1px solid #2d2d3d;background:#1a1a2e;color:#818cf8;font-family:var(--font);font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;margin-top:10px;margin-left:6px}
+.style-btn:hover{background:#1e1e3a;border-color:#6366f1;color:#a5b4fc}
+.code-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:4000;align-items:center;justify-content:center;padding:24px}
+.code-overlay.open{display:flex}
+.code-overlay-box{background:#0d0d10;border:1px solid var(--border);border-radius:12px;width:90%;max-width:960px;height:78vh;min-height:340px;min-width:480px;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,.6);position:relative;overflow:visible}
+.code-overlay-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;border-radius:12px 12px 0 0}
+.code-overlay-title{font-size:13px;font-weight:600;color:var(--text-label);font-family:var(--font)}
+.code-overlay-actions{display:flex;gap:8px;align-items:center}
+.code-overlay-copy{padding:4px 12px;border-radius:5px;border:1px solid var(--border-dark);background:#1c1c1f;color:var(--text-label);font-family:var(--font);font-size:12px;cursor:pointer;transition:all .12s}
+.code-overlay-copy:hover{background:#2a2a30;color:var(--text-body)}
+.code-overlay-save{padding:4px 14px;border-radius:5px;border:1px solid #166534;background:#14532d;color:#86efac;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .12s}
+.code-overlay-save:hover{background:#166534;color:#bbf7d0}
+.code-overlay-close{background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;line-height:1;padding:2px 4px}
+.code-overlay-close:hover{color:var(--text-body)}
+.code-overlay-body{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:0;min-height:0;border-radius:0 0 12px 12px}
+.code-overlay-textarea{flex:1;width:100%;height:100%;background:#0d0d10;border:none;outline:none;resize:none;font-family:var(--font-mono);font-size:12px;color:#a5b4fc;line-height:1.7;padding:16px;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:2;border-radius:0 0 12px 12px}
+.code-overlay-textarea::-webkit-scrollbar{width:6px;height:6px}
+.code-overlay-textarea::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}
+/* RESIZE HANDLE */
+.code-overlay-resize{position:absolute;bottom:0;right:0;width:18px;height:18px;cursor:se-resize;z-index:10;display:flex;align-items:flex-end;justify-content:flex-end;padding:3px;border-radius:0 0 12px 0;opacity:.5}
+.code-overlay-resize:hover{opacity:1}
+.code-overlay-resize svg{pointer-events:none}
+/* CSS STYLE OVERLAY colors */
+.css-rule-global{background:#1a1a1e;border-left:3px solid #6366f1}
+.css-rule-local{background:#101018;border-left:3px solid #06b6d4}
+.css-rule-block{padding:8px 12px;border-radius:4px;margin-bottom:8px;font-family:var(--font-mono);font-size:11.5px;color:#c4b5fd;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.css-rule-tag{font-size:10px;padding:1px 6px;border-radius:3px;font-family:var(--font);font-weight:600;margin-left:6px;vertical-align:middle}
+.css-rule-tag.global{background:#312e81;color:#a5b4fc}
+.css-rule-tag.local{background:#164e63;color:#67e8f9}
+.css-section-head{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin:14px 0 6px;font-family:var(--font)}
+.css-section-head:first-child{margin-top:0}
+.code-overlay-saved-flash{animation:saved-flash .6s ease}
+@keyframes saved-flash{0%{background:#14532d}100%{background:#0d0d10}}</style>
+</head>
+<body>
+
+<!-- MENU BAR -->
+<div id="menubar">
+  <div class="app-logo">Content<span>Forge</span></div>
+  <div class="menu-item">
+    <button class="menu-btn" onclick="toggleMenu('file')">File</button>
+    <div class="dropdown" id="dd-file">
+      <div class="dd-item" onclick="newFile()">New</div>
+      <div class="dd-item" onclick="openFilePicker()">Open… <span class="kbd">⌘O</span></div>
+      <div class="dd-sep"></div>
+      <div class="dd-item" onclick="saveFile()">Save <span class="kbd">⌘S</span></div>
+      <div class="dd-item" onclick="saveFileAs()">Save As…</div>
+      <div class="dd-item" onclick="renameFile()">Rename…</div>
+    </div>
+  </div>
+  <div class="menu-item">
+    <button class="menu-btn" onclick="toggleMenu('edit')">Edit</button>
+    <div class="dropdown" id="dd-edit">
+      <div class="dd-item" onclick="doUndo()">Undo <span class="kbd">⌘Z</span></div>
+      <div class="dd-item" onclick="doRedo()">Redo <span class="kbd">⌘Y</span></div>
+      <div class="dd-sep"></div>
+      <div class="dd-item" onclick="document.execCommand('cut')">Cut <span class="kbd">⌘X</span></div>
+      <div class="dd-item" onclick="document.execCommand('copy')">Copy <span class="kbd">⌘C</span></div>
+      <div class="dd-item" onclick="document.execCommand('paste')">Paste <span class="kbd">⌘V</span></div>
+      <div class="dd-item" onclick="document.execCommand('selectAll')">Select All <span class="kbd">⌘A</span></div>
+    </div>
+  </div>
+  <div class="menu-item">
+    <button class="menu-btn" onclick="toggleMenu('view')">View</button>
+    <div class="dropdown" id="dd-view">
+      <div class="dd-item" onclick="openFind()">Find… <span class="kbd">⌘F</span></div>
+      <div class="dd-sep"></div>
+      <div class="dd-item" onclick="expandAllAccordions()">Expand All</div>
+      <div class="dd-item" onclick="minimizeAllAccordions()">Minimize All</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div id="tabbar">
+  <div id="tab-groups-container" style="display:flex;align-items:center;gap:4px;flex:1"></div>
+  <button id="add-tab-btn" onclick="openFilePicker()" title="Open HTML file">+</button>
+</div>
+
+<input type="file" id="file-input" class="hidden-file" accept=".html,.htm" multiple>
+<input type="file" id="folder-input" class="hidden-file" accept=".html,.htm" multiple webkitdirectory>
+
+<!-- FIND BAR -->
+<div id="find-bar">
+  <span style="font-size:12px;font-weight:600;color:var(--text-muted)">Find:</span>
+  <input type="text" id="find-input" placeholder="Search fields and sections…" oninput="doFind(this.value)">
+  <button id="find-close" onclick="closeFind()">✕</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="welcome">
+    <div style="text-align:center">
+      <div class="welcome-title">Content<span>Forge</span></div>
+      <p class="welcome-sub" style="margin-top:6px">Load any HTML file — the editor detects its sections and builds a custom editing panel just for that file.</p>
+    </div>
+    <div class="dropzone" id="welcome-dropzone">
+      <div class="dropzone-icon">📁</div>
+      <div class="dropzone-text">Drop HTML files or a folder here</div>
+      <div class="dropzone-sub">or click to browse — multiple files supported</div>
+      <input type="file" accept=".html,.htm" multiple webkitdirectory style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="handleMultiFileInput(this)" id="dropzone-folder-input">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" onclick="openFilePicker()">📄 Browse Files</button>
+      <button class="btn-primary" style="background:var(--bg-tab-active);color:var(--text-bar);border:1px solid var(--border-dark)" onclick="openFolderPicker()">📂 Browse Folder</button>
+    </div>
+  </div>
+  <div id="tab-content-container" style="display:none;height:100%"></div>
+</div>
+
+<!-- LOAD CHANGES BAR -->
+<div class="load-bar" id="load-bar">
+  <button class="load-changes-btn" onclick="loadChanges()">💾 Save & Preview</button>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3 id="confirm-title">Close Tab?</h3>
+    <p id="confirm-msg">You have unsaved changes. Close anyway?</p>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-danger" id="confirm-ok">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CODE / STYLE OVERLAY -->
+<div class="code-overlay" id="code-overlay" onclick="if(event.target===this)closeCodeOverlay()">
+  <div class="code-overlay-box" id="code-overlay-box">
+    <div class="code-overlay-header">
+      <span class="code-overlay-title" id="code-overlay-title">Section HTML</span>
+      <div class="code-overlay-actions">
+        <button class="code-overlay-save" id="code-overlay-save-btn" onclick="saveOverlayCode()" title="Apply edited HTML back to this section">💾 Save Changes</button>
+        <button class="code-overlay-copy" onclick="copyOverlayCode()">Copy</button>
+        <button class="code-overlay-close" onclick="closeCodeOverlay()">✕</button>
+      </div>
+    </div>
+    <div class="code-overlay-body" id="code-overlay-body">
+      <textarea class="code-overlay-textarea" id="code-overlay-textarea" spellcheck="false"></textarea>
+      <!-- CSS style panel (hidden by default) -->
+      <div id="css-overlay-panel" style="display:none;flex:1;overflow-y:auto;padding:16px;background:#0d0d10;border-radius:0 0 12px 12px">
+        <div id="css-overlay-content"></div>
+      </div>
+    </div>
+    <div class="code-overlay-resize" id="code-overlay-resize" title="Drag to resize">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M11 1L1 11M11 6L6 11M11 11H11" stroke="#71717a" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// GLOBALS
+// ═══════════════════════════════════════════════════════════
+let tabGroups = [];
+let activeTabId = null;
+let gidCounter = 0;
+const FONTS = ['DM Sans','Georgia','Times New Roman','Arial','Verdana','Trebuchet MS','Palatino','Garamond','Courier New','Impact'];
+
+function genId(){ return 'g'+(++gidCounter); }
+
+// ═══════════════════════════════════════════════════════════
+// SECTION DETECTION ENGINE
+//
+// Strategy: parse the loaded HTML with DOMParser, then walk
+// every top-level block element inside <body>. For each one,
+// we try to classify it using a priority list of signals:
+//   1. id attribute keywords
+//   2. class name keywords
+//   3. data-section attribute
+//   4. First heading text inside
+//   5. Role / aria-label
+// Each matched element becomes one accordion section whose
+// fields are derived from what we actually find inside it.
+// ═══════════════════════════════════════════════════════════
+
+// Keyword map: each entry = { type, label, icon, keywords[] }
+// type is a logical section type; keywords are checked against
+// id+classnames+aria-label (lowercased, joined).
+const SECTION_TYPES = [
+  { type:'nav',       label:'Nav Bar',              icon:'🧭', keywords:['nav','navbar','navigation','header-nav','site-header','topbar','top-bar','main-header','masthead'] },
+  { type:'hero',      label:'Hero',                 icon:'🦸', keywords:['hero','banner','jumbotron','splash','intro','lead','cover','headline'] },
+  { type:'about',     label:'About',                icon:'ℹ️',  keywords:['about','about-us','who-we-are','our-story','mission','vision'] },
+  { type:'contact',   label:'Contact',              icon:'📬', keywords:['contact','contact-us','get-in-touch','reach-us','enquiry','inquiry'] },
+  { type:'team',      label:'Team',                 icon:'👥', keywords:['team','our-team','staff','people','members','leadership','faculty'] },
+  { type:'research',  label:'Research',             icon:'🔬', keywords:['research','research-areas','studies','projects','publications','labs'] },
+  { type:'services',  label:'Services',             icon:'⚙️',  keywords:['services','service','offerings','solutions','what-we-do','capabilities'] },
+  { type:'featured',  label:'Featured',             icon:'⭐', keywords:['featured','feature','highlights','spotlight','showcase'] },
+  { type:'news',      label:'News',                 icon:'📰', keywords:['news','announcements','updates','blog','articles','press','media'] },
+  { type:'events',    label:'Events',               icon:'📅', keywords:['events','event','calendar','upcoming','schedule'] },
+  { type:'gallery',   label:'Gallery',              icon:'🖼️',  keywords:['gallery','photos','images','portfolio','work','projects'] },
+  { type:'partners',  label:'Partners',             icon:'🤝', keywords:['partners','partner','sponsors','sponsor','clients','logos','brands','affiliates'] },
+  { type:'testimonials',label:'Testimonials',       icon:'💬', keywords:['testimonials','testimonial','reviews','review','quotes','quote','feedback'] },
+  { type:'faq',       label:'FAQ',                  icon:'❓', keywords:['faq','faqs','frequently-asked','questions','q-and-a','qanda'] },
+  { type:'cta',       label:'Call to Action',       icon:'📣', keywords:['cta','call-to-action','callout','signup','subscribe','join','connect','get-started'] },
+  { type:'stats',     label:'Stats / At a Glance',  icon:'📊', keywords:['stats','statistics','numbers','glance','counter','metrics','facts','impact'] },
+  { type:'asseen',    label:'As Seen On',           icon:'👁',  keywords:['as-seen','as-seen-on','featured-in','media','press','in-the-news','coverage'] },
+  { type:'reading',   label:'Recommended Reading',  icon:'📚', keywords:['reading','recommended','resources','further-reading','articles','learn-more'] },
+  { type:'footer',    label:'Footer',               icon:'🦶', keywords:['footer','site-footer','page-footer','bottom','colophon'] },
+  { type:'header',    label:'Header',               icon:'🔝', keywords:['header','site-header','page-header','top'] },
+  { type:'generic',   label:'Section',              icon:'▪️',  keywords:[] }, // fallback
+];
+
+function classifyElement(el) {
+  const id = (el.id || '').toLowerCase();
+  const cls = [...el.classList].join(' ').toLowerCase();
+  const role = (el.getAttribute('role') || '').toLowerCase();
+  const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+  const dataSection = (el.getAttribute('data-section') || el.getAttribute('data-name') || '').toLowerCase();
+  const signal = [id, cls, role, aria, dataSection].join(' ');
+
+  // Tag-based fast paths
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'nav') return SECTION_TYPES.find(s => s.type === 'nav');
+  if (tag === 'footer') return SECTION_TYPES.find(s => s.type === 'footer');
+  if (tag === 'header') {
+    // header could be site header/nav or a section header — check contents
+    if (el.querySelector('nav, ul, .nav, .menu')) return SECTION_TYPES.find(s => s.type === 'nav');
+    return SECTION_TYPES.find(s => s.type === 'header');
+  }
+
+  // Keyword matching
+  for (const st of SECTION_TYPES) {
+    if (st.type === 'generic') continue;
+    if (st.keywords.some(k => signal.includes(k))) return st;
+  }
+
+  // Fallback: look at first heading text
+  const h = el.querySelector('h1,h2,h3,h4');
+  if (h) {
+    const ht = h.textContent.trim().toLowerCase();
+    for (const st of SECTION_TYPES) {
+      if (st.type === 'generic') continue;
+      if (st.keywords.some(k => ht.includes(k))) return st;
+    }
+  }
+
+  return SECTION_TYPES.find(s => s.type === 'generic');
+}
+
+// Returns array of detected section descriptors from a parsed document
+function detectSections(doc) {
+  const body = doc.body;
+  if (!body) return [];
+
+  // Candidate elements: direct children of body, or <section>/<article>/<div>/<nav>/<header>/<footer>/<main>
+  // We do a two-pass: first top-level, then one level deep inside <main> / <div#wrapper> etc.
+  const candidates = [];
+
+  function addCandidates(parent, depth) {
+    for (const el of parent.children) {
+      const tag = el.tagName.toLowerCase();
+      if (['script','style','noscript','template','svg','canvas','iframe'].includes(tag)) continue;
+      // Is it a meaningful block?
+      const isSemantic = ['nav','header','footer','main','section','article'].includes(tag);
+      const hasId = !!el.id;
+      const hasCls = el.classList.length > 0;
+      const isLargeDiv = tag === 'div' && (hasId || hasCls);
+
+      if (isSemantic || isLargeDiv) {
+        candidates.push({ el, depth });
+        // If this is <main> or a wrapper div without strong identity, recurse one level
+        if (depth === 0 && (tag === 'main' || (tag === 'div' && el.id && ['main','wrapper','content','app','page','container'].some(w => el.id.toLowerCase().includes(w))))) {
+          addCandidates(el, 1);
+        }
+      }
+    }
+  }
+
+  addCandidates(body, 0);
+
+  // Deduplicate: remove children of already-included parents at depth 0 when depth 1 adds more specific
+  // Simple dedup: if a parent at depth 0 was added AND its children at depth 1 were also added, remove parent
+  const depth1Els = candidates.filter(c => c.depth === 1).map(c => c.el);
+  const final = candidates.filter(c => {
+    if (c.depth === 0 && depth1Els.some(child => c.el.contains(child))) return false;
+    return true;
+  });
+
+  // Classify each and build descriptors
+  const sections = [];
+  const usedTypes = {};
+  for (const { el } of final) {
+    const st = classifyElement(el);
+    usedTypes[st.type] = (usedTypes[st.type] || 0) + 1;
+    const count = usedTypes[st.type];
+    const id = el.id || null;
+    const cls = [...el.classList].slice(0, 3).join(' ') || null;
+    const selectorHint = id ? `#${id}` : (cls ? `.${cls.split(' ')[0]}` : el.tagName.toLowerCase());
+    sections.push({
+      type: st.type,
+      label: count > 1 ? `${st.label} ${count}` : st.label,
+      icon: st.icon,
+      el,           // live DOM element from parsed doc
+      selector: selectorHint,
+      outerHTML: el.outerHTML,
+      index: sections.length
+    });
+  }
+  return sections;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONTENT EXTRACTION — per section type
+// Returns a "fields" array describing what we found.
+// Each field: { key, label, type, value, selector, attr, index }
+// type: 'text' | 'textarea' | 'link' | 'image' | 'color' | 'list'
+// ═══════════════════════════════════════════════════════════
+
+function extractSectionFields(sec) {
+  const el = sec.el;
+  const fields = [];
+  let fi = 0;
+  const fid = () => fi++;
+
+  function addField(f){ fields.push({ fid: fid(), ...f }); }
+
+  // Helper: get absolute selector for a child element within sec.el
+  function childPath(child, attr) {
+    // We'll use a compact index-based path
+    const tag = child.tagName.toLowerCase();
+    const id = child.id ? `#${child.id}` : null;
+    const cls = child.className ? `.${child.className.trim().split(/\s+/)[0]}` : null;
+    return { elId: child.id || null, elTag: tag, elClass: child.className || null, attr: attr || 'textContent' };
+  }
+
+  switch(sec.type) {
+    case 'nav':
+    case 'header': {
+      // Logo / brand
+      const logo = el.querySelector('.logo,.brand,.navbar-brand,[class*="logo"],[class*="brand"],a:first-child');
+      if (logo) addField({ label:'Logo / Brand Text', type:'text', value: logo.textContent.trim(), sel: logo, attr:'textContent', hint:'Main logo or brand name' });
+
+      // Nav links
+      const links = [...el.querySelectorAll('a')].filter(a => a.textContent.trim().length > 0).slice(0, 12);
+      if (links.length) {
+        addField({ label:'Navigation Links', type:'linklist', items: links.map(a => ({ text: a.textContent.trim(), href: a.getAttribute('href') || '#', sel: a })), hint:'Edit nav link text and URLs' });
+      }
+      break;
+    }
+    case 'hero': {
+      const h1 = el.querySelector('h1');
+      const h2 = el.querySelector('h2');
+      const p  = el.querySelector('p');
+      const btn = el.querySelector('a.btn,a.button,button,.cta,a[class*="btn"],.hero a');
+      const img = el.querySelector('img');
+      if (h1) addField({ label:'Headline', type:'text', value: h1.textContent.trim(), sel: h1, attr:'textContent' });
+      if (h2) addField({ label:'Subheading', type:'text', value: h2.textContent.trim(), sel: h2, attr:'textContent' });
+      if (p)  addField({ label:'Body Text', type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' });
+      if (btn) {
+        addField({ label:'Button Text', type:'text', value: btn.textContent.trim(), sel: btn, attr:'textContent' });
+        addField({ label:'Button Link', type:'link', value: btn.getAttribute('href') || '#', sel: btn, attr:'href' });
+      }
+      if (img) addField({ label:'Background / Hero Image', type:'image', value: img.getAttribute('src') || '', sel: img, attr:'src', alt: img.getAttribute('alt') || '' });
+      break;
+    }
+    case 'about': {
+      extractGenericContent(el, addField, ['h1','h2','h3'], ['p'], 'a[href]');
+      break;
+    }
+    case 'contact': {
+      const h = el.querySelector('h1,h2,h3');
+      const p = el.querySelector('p');
+      const email = el.querySelector('a[href^="mailto"]');
+      const phone = el.querySelector('a[href^="tel"]');
+      const addr  = el.querySelector('address, [class*="address"]');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      if (p) addField({ label:'Intro Text', type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' });
+      if (email) addField({ label:'Email Address', type:'link', value: email.getAttribute('href') || '', sel: email, attr:'href' });
+      if (phone) addField({ label:'Phone Number', type:'link', value: phone.getAttribute('href') || '', sel: phone, attr:'href' });
+      if (addr) addField({ label:'Address Text', type:'textarea', value: addr.textContent.trim(), sel: addr, attr:'textContent' });
+      break;
+    }
+    case 'team': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const intro = el.querySelector('p');
+      if (intro) addField({ label:'Intro Text', type:'textarea', value: intro.textContent.trim(), sel: intro, attr:'textContent' });
+      // Team member cards
+      const cards = [...el.querySelectorAll('[class*="member"],[class*="person"],[class*="team-item"],[class*="card"],[class*="staff"],article')].slice(0, 12);
+      if (cards.length) {
+        addField({ label:'Team Members', type:'cardlist', items: cards.map(c => {
+          const name = c.querySelector('h2,h3,h4,.name,[class*="name"]');
+          const role = c.querySelector('.role,.title,.position,[class*="role"],[class*="title"],[class*="position"]');
+          const bio  = c.querySelector('p');
+          const img  = c.querySelector('img');
+          return { name: name?.textContent.trim()||'', role: role?.textContent.trim()||'', bio: bio?.textContent.trim()||'', imgSrc: img?.getAttribute('src')||'', imgAlt: img?.getAttribute('alt')||'' };
+        })});
+      }
+      break;
+    }
+    case 'research': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const ps = [...el.querySelectorAll('p')].slice(0, 2);
+      ps.forEach((p, i) => addField({ label: i===0 ? 'Intro Text':'Description', type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' }));
+      const items = [...el.querySelectorAll('[class*="item"],[class*="card"],[class*="area"],li,article')].slice(0, 10);
+      if (items.length) {
+        addField({ label:'Research Items', type:'cardlist', items: items.map(c => {
+          const title = c.querySelector('h2,h3,h4,strong');
+          const desc  = c.querySelector('p');
+          return { name: title?.textContent.trim()||c.textContent.trim().slice(0,60), role:'', bio: desc?.textContent.trim()||'', imgSrc:'', imgAlt:'' };
+        })});
+      }
+      break;
+    }
+    case 'services': {
+      const h = el.querySelector('h1,h2,h3');
+      const p = el.querySelector('p');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      if (p) addField({ label:'Intro Text', type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' });
+      const items = [...el.querySelectorAll('[class*="service"],[class*="item"],[class*="card"],article,li')].slice(0, 12);
+      if (items.length) {
+        addField({ label:'Service Items', type:'simplelist', items: items.map(c => {
+          const t = c.querySelector('h2,h3,h4,strong');
+          const d = c.querySelector('p');
+          return { title: t?.textContent.trim()||c.textContent.trim().slice(0,50), desc: d?.textContent.trim()||'' };
+        })});
+      }
+      break;
+    }
+    case 'featured': {
+      extractGenericContent(el, addField, ['h1','h2','h3'], ['p'], 'a[href]');
+      break;
+    }
+    case 'news': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const items = [...el.querySelectorAll('[class*="news"],[class*="article"],[class*="item"],[class*="card"],[class*="post"],article')].slice(0, 10);
+      if (items.length) {
+        addField({ label:'News Items', type:'newslist', items: items.map(c => {
+          const t = c.querySelector('h2,h3,h4,strong,.title');
+          const d = c.querySelector('p,.desc,.summary');
+          const a = c.querySelector('a');
+          const img = c.querySelector('img');
+          return { title: t?.textContent.trim()||'', desc: d?.textContent.trim()||'', link: a?.getAttribute('href')||'#', imgSrc: img?.getAttribute('src')||'', imgAlt: img?.getAttribute('alt')||'' };
+        })});
+      }
+      break;
+    }
+    case 'events': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const items = [...el.querySelectorAll('[class*="event"],[class*="item"],[class*="card"],article,li')].slice(0, 10);
+      if (items.length) {
+        addField({ label:'Events', type:'simplelist', items: items.map(c => {
+          const t = c.querySelector('h2,h3,h4,strong');
+          const d = c.querySelector('p,.date,[class*="date"]');
+          return { title: t?.textContent.trim()||c.textContent.trim().slice(0,60), desc: d?.textContent.trim()||'' };
+        })});
+      }
+      break;
+    }
+    case 'gallery': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const imgs = [...el.querySelectorAll('img')].slice(0, 16);
+      if (imgs.length) addField({ label:'Gallery Images', type:'imagelist', items: imgs.map(img => ({ src: img.getAttribute('src')||'', alt: img.getAttribute('alt')||'' })) });
+      break;
+    }
+    case 'partners':
+    case 'asseen': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const imgs = [...el.querySelectorAll('img')].slice(0, 16);
+      if (imgs.length) addField({ label:'Partner Logos', type:'imagelist', items: imgs.map(img => ({ src: img.getAttribute('src')||'', alt: img.getAttribute('alt')||'' })) });
+      break;
+    }
+    case 'testimonials': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const items = [...el.querySelectorAll('blockquote,[class*="testimonial"],[class*="quote"],[class*="review"]')].slice(0, 10);
+      if (items.length) {
+        addField({ label:'Testimonials', type:'testimoniallist', items: items.map(c => {
+          const txt  = c.querySelector('p,.text,.quote') || c;
+          const auth = c.querySelector('cite,.author,.name,[class*="author"],[class*="name"]');
+          return { text: txt.textContent.trim().slice(0,300), author: auth?.textContent.trim()||'' };
+        })});
+      }
+      break;
+    }
+    case 'faq': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const items = [...el.querySelectorAll('[class*="faq"],[class*="question"],[class*="item"],dt,li')].slice(0, 12);
+      if (items.length) {
+        addField({ label:'FAQ Items', type:'simplelist', items: items.map(c => {
+          const q = c.querySelector('h3,h4,strong,dt,.question,.q');
+          const a = c.querySelector('p,dd,.answer,.a');
+          return { title: q?.textContent.trim()||c.textContent.trim().slice(0,80), desc: a?.textContent.trim()||'' };
+        })});
+      }
+      break;
+    }
+    case 'cta': {
+      const h = el.querySelector('h1,h2,h3');
+      const p = el.querySelector('p');
+      const btn = el.querySelector('a.btn,a.button,button,[class*="btn"],[class*="button"]');
+      if (h) addField({ label:'Headline', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      if (p) addField({ label:'Description', type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' });
+      if (btn) {
+        addField({ label:'Button Text', type:'text', value: btn.textContent.trim(), sel: btn, attr:'textContent' });
+        addField({ label:'Button Link', type:'link', value: btn.getAttribute('href')||'#', sel: btn, attr:'href' });
+      }
+      break;
+    }
+    case 'stats': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const statEls = [...el.querySelectorAll('[class*="stat"],[class*="number"],[class*="count"],[class*="metric"],[class*="fact"],li')].slice(0, 12);
+      if (statEls.length) {
+        addField({ label:'Stats', type:'statlist', items: statEls.map(c => {
+          const num = c.querySelector('[class*="number"],[class*="count"],[class*="value"],strong,span');
+          const lbl = c.querySelector('[class*="label"],[class*="title"],[class*="name"],p');
+          return { number: num?.textContent.trim()||c.textContent.trim().slice(0,20), label: lbl?.textContent.trim()||'' };
+        })});
+      }
+      break;
+    }
+    case 'reading': {
+      const h = el.querySelector('h1,h2,h3');
+      if (h) addField({ label:'Section Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+      const items = [...el.querySelectorAll('[class*="article"],[class*="item"],[class*="card"],[class*="post"],article')].slice(0, 8);
+      if (items.length) {
+        addField({ label:'Articles', type:'newslist', items: items.map(c => {
+          const t = c.querySelector('h2,h3,h4,strong');
+          const d = c.querySelector('p');
+          const a = c.querySelector('a');
+          const img = c.querySelector('img');
+          return { title: t?.textContent.trim()||'', desc: d?.textContent.trim()||'', link: a?.getAttribute('href')||'#', imgSrc: img?.getAttribute('src')||'', imgAlt: img?.getAttribute('alt')||'' };
+        })});
+      }
+      break;
+    }
+    case 'footer': {
+      // Copyright
+      const copy = el.querySelector('.copyright,[class*="copyright"],small');
+      if (copy) addField({ label:'Copyright Text', type:'text', value: copy.textContent.trim(), sel: copy, attr:'textContent' });
+      // Footer nav columns
+      const cols = [...el.querySelectorAll('[class*="col"],[class*="column"],[class*="widget"],nav,ul:not(li ul)')].slice(0, 6);
+      if (cols.length) {
+        addField({ label:'Footer Columns', type:'footercols', items: cols.map(col => {
+          const title = col.querySelector('h3,h4,h5,strong,.widget-title,.footer-title');
+          const links = [...col.querySelectorAll('a')].slice(0, 8).map(a => ({ text: a.textContent.trim(), href: a.getAttribute('href')||'#' }));
+          return { title: title?.textContent.trim()||'', links };
+        })});
+      }
+      // Social links
+      const socials = [...el.querySelectorAll('a[href*="twitter"],a[href*="facebook"],a[href*="instagram"],a[href*="linkedin"],a[href*="youtube"],a[href*="github"],[class*="social"] a')].slice(0, 8);
+      if (socials.length) addField({ label:'Social Links', type:'linklist', items: socials.map(a => ({ text: a.textContent.trim()||a.getAttribute('aria-label')||a.getAttribute('href'), href: a.getAttribute('href')||'#', sel: a })) });
+      break;
+    }
+    default: {
+      // Generic: grab any headings, paragraphs, links, images
+      extractGenericContent(el, addField, ['h1','h2','h3','h4'], ['p'], 'a[href]');
+      break;
+    }
+  }
+
+  // If nothing extracted, do generic fallback
+  if (fields.length === 0) {
+    extractGenericContent(el, addField, ['h1','h2','h3','h4'], ['p'], 'a[href]');
+  }
+
+  return fields;
+}
+
+function extractGenericContent(el, addField, headingSels, paraSels, linkSel) {
+  headingSels.forEach(sel => {
+    const h = el.querySelector(sel);
+    if (h && h.textContent.trim()) addField({ label: sel.toUpperCase() + ' Heading', type:'text', value: h.textContent.trim(), sel: h, attr:'textContent' });
+  });
+  paraSels.forEach((sel, i) => {
+    const ps = [...el.querySelectorAll(sel)].slice(0, 3);
+    ps.forEach((p, j) => {
+      if (p.textContent.trim().length > 10) addField({ label: `Paragraph ${j+1}`, type:'textarea', value: p.textContent.trim(), sel: p, attr:'textContent' });
+    });
+  });
+  const links = [...el.querySelectorAll(linkSel)].filter(a => a.textContent.trim()).slice(0, 8);
+  if (links.length > 2) addField({ label:'Links', type:'linklist', items: links.map(a => ({ text: a.textContent.trim(), href: a.getAttribute('href')||'#', sel: a })) });
+  const imgs = [...el.querySelectorAll('img')].slice(0, 6);
+  if (imgs.length) addField({ label:'Images', type:'imagelist', items: imgs.map(img => ({ src: img.getAttribute('src')||'', alt: img.getAttribute('alt')||'' })) });
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+
+function buildInitialState(sections) {
+  // State: array parallel to sections, each entry has fieldValues
+  return sections.map(sec => ({
+    sectionIndex: sec.index,
+    type: sec.type,
+    fieldValues: buildFieldValues(sec.fields)
+  }));
+}
+
+function buildFieldValues(fields) {
+  const vals = {};
+  for (const f of fields) {
+    const key = fieldKey(f);
+    if (['text','textarea','link','image','color'].includes(f.type)) {
+      vals[key] = f.value || '';
+    } else if (['linklist','imagelist','newslist','simplelist','cardlist','testimoniallist','statlist','footercols'].includes(f.type)) {
+      vals[key] = JSON.parse(JSON.stringify(f.items || []));
+    }
+  }
+  return vals;
+}
+
+function fieldKey(f) {
+  return f.type + '_' + f.fid;
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILE LOADING
+// ═══════════════════════════════════════════════════════════
+
+function loadHTMLFile(filename, html) {
+  const gid = genId();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rawSections = detectSections(doc);
+
+  // Extract fields for each section
+  const sections = rawSections.map((sec, idx) => {
+    const fields = extractSectionFields(sec);
+    return { ...sec, fields, index: idx };
+  });
+
+  const stateArr = buildInitialState(sections);
+
+  const group = {
+    id: gid, filename,
+    originalHTML: html,
+    parsedDoc: doc,
+    sections,       // detected section descriptors with fields
+    stateArr,       // parallel array of field values
+    previewHTML: null,
+    dirty: false,
+    history: [JSON.parse(JSON.stringify(stateArr))],
+    historyIndex: 0
+  };
+  tabGroups.push(group);
+  saveRecent(filename, html);
+  renderTabBar();
+  switchTab(gid, 'changes');
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('tab-content-container').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+// HTML REBUILD FROM STATE
+// ═══════════════════════════════════════════════════════════
+
+function buildHTMLFromState(g) {
+  // Clone the original doc
+  const doc = new DOMParser().parseFromString(g.originalHTML, 'text/html');
+
+  // For each section, find the corresponding element in the cloned doc and patch values
+  g.sections.forEach((sec, si) => {
+    const stateEntry = g.stateArr[si];
+    if (!stateEntry) return;
+
+    // Re-find the element in the cloned doc by position
+    // We use the same detection on the cloned doc
+    const clonedSections = detectSections(doc);
+    const clonedSec = clonedSections[si];
+    if (!clonedSec) return;
+    const clonedEl = clonedSec.el;
+    // Re-extract fields from cloned element
+    const clonedFields = extractSectionFields({ ...clonedSec, el: clonedEl });
+
+    clonedFields.forEach(f => {
+      const key = fieldKey(f);
+      const val = stateEntry.fieldValues[key];
+      if (val === undefined) return;
+
+      if (['text','textarea'].includes(f.type) && f.sel) {
+        const targetEl = findElInCloned(clonedEl, f.sel, f.attr);
+        if (targetEl) targetEl.textContent = val;
+      } else if (f.type === 'link' && f.sel) {
+        const targetEl = findElInCloned(clonedEl, f.sel, f.attr);
+        if (targetEl) targetEl.setAttribute('href', val);
+      } else if (f.type === 'image' && f.sel && val) {
+        const targetEl = findElInCloned(clonedEl, f.sel, f.attr);
+        if (targetEl) targetEl.setAttribute('src', val);
+      }
+      // list types: complex re-injection not yet implemented (preview shows original structure with text updates)
+    });
+  });
+
+  return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+}
+
+function findElInCloned(parentEl, origSel, attr) {
+  // origSel can be a real DOM element (from the original parse) — match by tag+class+index
+  if (!origSel || typeof origSel !== 'object') return null;
+  const tag = origSel.tagName?.toLowerCase();
+  if (!tag) return null;
+  const id = origSel.id;
+  if (id) return parentEl.querySelector('#' + CSS.escape(id));
+  const cls = origSel.className ? origSel.className.trim().split(/\s+/)[0] : null;
+  if (cls) return parentEl.querySelector(tag + '.' + CSS.escape(cls));
+  // Fallback: first of that tag
+  return parentEl.querySelector(tag);
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHANGES MENU BUILDER
+// ═══════════════════════════════════════════════════════════
+
+function buildChangesMenu(g) {
+  if (!g.sections || g.sections.length === 0) {
+    return `<div class="changes-menu">
+      <div class="changes-header"><h2>${esc(g.filename)}</h2></div>
+      <div class="empty-state"><div class="empty-state-icon">🔍</div><p>No editable sections were detected in this file.<br>The file may be empty or use a non-standard structure.</p></div>
+    </div>`;
+  }
+
+  const sectionHTML = g.sections.map((sec, si) =>
+    buildAccSection(g, sec, si)
+  ).join('');
+
+  return `<div class="changes-menu" id="changes-menu-${g.id}">
+    <div class="changes-header">
+      <h2>${esc(g.filename)}</h2>
+      <p>${g.sections.length} section${g.sections.length!==1?'s':''} detected • Edit fields below, then click Save Changes</p>
+    </div>
+    <div class="info-banner">
+      <strong>Detected from your file:</strong> ${g.sections.map(s=>`${s.icon} ${s.label}`).join(' &nbsp;·&nbsp; ')}
+    </div>
+    <div class="view-accordion-controls">
+      <button class="view-ctrl-btn" onclick="expandAllAccordions()">▼ Expand All</button>
+      <button class="view-ctrl-btn" onclick="minimizeAllAccordions()">▲ Minimize All</button>
+    </div>
+    <div class="accordion" id="accordion-${g.id}">${sectionHTML}</div>
+    ${buildJSSection(g)}
+  </div>`;
+}
+
+function buildAccSection(g, sec, si) {
+  const skey = `s${si}`;
+  const elTag = sec.selector || sec.el?.tagName?.toLowerCase() || 'div';
+  return `<div class="acc-section" id="acc-${g.id}-${skey}">
+    <div class="acc-header" onclick="toggleAcc('${g.id}','${skey}')">
+      <span class="acc-icon">${sec.icon}</span>
+      <span class="acc-title">${esc(sec.label)}</span>
+      <span class="acc-el-tag">${esc(elTag)}</span>
+      <span class="acc-section-btns" id="sec-btns-${g.id}-${skey}" onclick="event.stopPropagation()">
+        <button class="acc-sec-btn add-btn" title="Add section" onclick="confirmSecAction('${g.id}','${skey}','add',this)">+</button>
+        <button class="acc-sec-btn remove-btn" title="Remove section" onclick="confirmSecAction('${g.id}','${skey}','remove',this)">–</button>
+      </span>
+      <span class="acc-chevron">▼</span>
+    </div>
+    <div class="acc-body">
+      ${buildSectionFields(g, sec, si)}
+      <button class="full-code-btn" onclick="showSectionCode('${g.id}',${si})">⟨/⟩ Full Code</button>
+      <button class="style-btn" onclick="showSectionCSS('${g.id}',${si})">🎨 Style</button>
+    </div>
+  </div>`;
+}
+
+function buildSectionFields(g, sec, si) {
+  const stateEntry = g.stateArr[si];
+  if (!sec.fields || sec.fields.length === 0) {
+    return `<div class="empty-state"><div class="empty-state-icon">📭</div><p>No editable fields found in this section.</p></div>`;
+  }
+
+  return sec.fields.map(f => buildField(g, f, si, stateEntry)).join('');
+}
+
+function buildField(g, f, si, stateEntry) {
+  const key = fieldKey(f);
+  const val = stateEntry?.fieldValues[key];
+  const gid = g.id;
+
+  switch(f.type) {
+    case 'text':
+    case 'textarea':
+    case 'link': {
+      const isHeading = /heading|headline|title|logo|brand/i.test(f.label);
+      const inputEl = f.type === 'textarea'
+        ? `<textarea class="field-input" rows="3" data-gid="${gid}" data-si="${si}" data-fkey="${key}" onchange="onFieldChange(this)">${esc(val||'')}</textarea>`
+        : `<input class="field-input" type="text" value="${esc(val||'')}" data-gid="${gid}" data-si="${si}" data-fkey="${key}" onchange="onFieldChange(this)"${f.type==='link'?' placeholder="https://…"':''}>`;
+      const hintEl = f.hint ? `<div class="field-hint">${esc(f.hint)}</div>` : '';
+      if (isHeading) {
+        return `<div class="field-group">${hintEl}<div class="field-label">${esc(f.label)}</div>${inputEl}</div>`;
+      }
+      return `<div class="field-group-wrap">
+        <div class="field-group-header">
+          <div class="field-label">${esc(f.label)}</div>
+          <span class="field-btns" onclick="event.stopPropagation()">
+            <button class="acc-item-btn add-btn" title="Duplicate field" onclick="confirmFieldAction('${gid}','${si}','${key}','add',this)">+</button>
+            <button class="acc-item-btn remove-btn" title="Remove field" onclick="confirmFieldAction('${gid}','${si}','${key}','remove',this)">–</button>
+          </span>
+        </div>
+        ${hintEl}
+        ${inputEl}
+      </div>`;
+    }
+
+    case 'image':
+      return buildImageField(gid, si, key, f.label, val||'');
+
+    case 'linklist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div id="ll-${gid}-${si}-${key}">
+          ${items.map((item,i) => `
+            <div class="item-card">
+              <div class="item-card-header">
+                <div class="item-card-title">Link ${i+1}</div>
+                <span onclick="event.stopPropagation()">
+                  <button class="acc-item-btn add-btn" onclick="confirmItemAction('${gid}','${si}','${key}','linklist',${i},'add',this)" title="Add item">+</button>
+                  <button class="acc-item-btn remove-btn" onclick="confirmItemAction('${gid}','${si}','${key}','linklist',${i},'remove',this)" title="Remove item">–</button>
+                </span>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <div class="field-label">Text</div>
+                  <input class="field-input" type="text" value="${esc(item.text||'')}"
+                    data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-arr-i="${i}" data-arr-prop="text"
+                    onchange="onListFieldChange(this)">
+                </div>
+                <div class="field-group">
+                  <div class="field-label">URL</div>
+                  <input class="field-input" type="text" value="${esc(item.href||'')}"
+                    data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-arr-i="${i}" data-arr-prop="href"
+                    onchange="onListFieldChange(this)">
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'imagelist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="24"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="imagelist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="il-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'imagelist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'simplelist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="20"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="simplelist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="sl-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'simplelist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'newslist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="20"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="newslist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="nl-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'newslist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'cardlist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="20"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="cardlist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="cl-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'cardlist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'testimoniallist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="12"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="testimoniallist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="tl-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'testimoniallist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'statlist': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        <div class="item-count-row">
+          <label class="field-label">Count</label>
+          <input type="number" class="count-input" value="${items.length}" min="0" max="12"
+            data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-ftype="statlist"
+            onchange="onListCountChange(this)">
+        </div>
+        <div id="stl-${gid}-${si}-${key}">
+          ${items.map((item,i) => renderListItem(gid, +si, key, 'statlist', item, i)).join('')}
+        </div>
+      </div>`;
+    }
+
+    case 'footercols': {
+      const items = (val && Array.isArray(val)) ? val : (f.items||[]);
+      return `<div class="field-group">
+        <div class="field-label">${esc(f.label)}</div>
+        ${items.map((col,i) => `
+          <div class="item-card">
+            <div class="item-card-header">
+              <div class="item-card-title">Column ${i+1}</div>
+              <span onclick="event.stopPropagation()">
+                <button class="acc-item-btn add-btn" onclick="confirmItemAction('${gid}','${si}','${key}','footercols',${i},'add',this)" title="Add column">+</button>
+                <button class="acc-item-btn remove-btn" onclick="confirmItemAction('${gid}','${si}','${key}','footercols',${i},'remove',this)" title="Remove column">–</button>
+              </span>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Column Title</div>
+              <input class="field-input" type="text" value="${esc(col.title||'')}"
+                data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-arr-i="${i}" data-arr-prop="title"
+                onchange="onListFieldChange(this)">
+            </div>
+            ${(col.links||[]).map((link,j) => `
+              <div style="display:flex;gap:6px;margin-bottom:5px;align-items:center">
+                <span style="font-size:10px;color:var(--text-muted);min-width:14px">${j+1}.</span>
+                <input class="field-input" type="text" value="${esc(link.text||'')}" placeholder="Link text" style="flex:1"
+                  data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-col-i="${i}" data-link-i="${j}" data-arr-prop="link-text"
+                  onchange="onFooterLinkChange(this)">
+                <input class="field-input" type="text" value="${esc(link.href||'')}" placeholder="URL" style="flex:1"
+                  data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-col-i="${i}" data-link-i="${j}" data-arr-prop="link-href"
+                  onchange="onFooterLinkChange(this)">
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>`;
+    }
+
+    default:
+      return '';
+  }
+}
+
+function buildImageField(gid, si, key, label, currentSrc) {
+  const imgId = `img_${gid}_${si}_${key}`;
+  return `<div class="field-group">
+    <div class="field-label">${esc(label)}</div>
+    <div class="img-upload-area ${currentSrc?'has-image':''}" id="${imgId}-area">
+      <input type="file" accept="image/*" data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-img-id="${imgId}" onchange="handleImageUpload(this)">
+      ${currentSrc
+        ? `<img class="img-upload-thumb" src="${esc(currentSrc)}">`
+        : `<div class="img-upload-placeholder"><div class="upload-icon">🖼️</div><div>Click to upload</div></div>`}
+    </div>
+  </div>`;
+}
+
+function buildImageUploadInline(gid, si, key, i, currentSrc) {
+  const imgId = `img_${gid}_${si}_${key}_${i}`;
+  return `<div class="field-group" style="margin-top:6px">
+    <div class="field-label">Image</div>
+    <div class="img-upload-area ${currentSrc?'has-image':''}" id="${imgId}-area">
+      <input type="file" accept="image/*" data-gid="${gid}" data-si="${si}" data-fkey="${key}" data-arr-i="${i}" data-arr-prop="imgSrc" data-img-id="${imgId}" onchange="handleImageUploadList(this)">
+      ${currentSrc
+        ? `<img class="img-upload-thumb" src="${esc(currentSrc)}">`
+        : `<div class="img-upload-placeholder"><div class="upload-icon">🖼️</div><div>Click to upload</div></div>`}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENT HANDLERS
+// ═══════════════════════════════════════════════════════════
+
+function onFieldChange(el) {
+  const { gid, si, fkey } = el.dataset;
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  g.stateArr[+si].fieldValues[fkey] = el.value;
+  markDirty(gid);
+}
+
+function onListFieldChange(el) {
+  const { gid, si, fkey } = el.dataset;
+  const i = +el.dataset.arrI;
+  const prop = el.dataset.arrProp;
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const arr = g.stateArr[+si].fieldValues[fkey];
+  if (Array.isArray(arr) && arr[i] !== undefined) arr[i][prop] = el.value;
+  markDirty(gid);
+}
+
+function onFooterLinkChange(el) {
+  const { gid, si, fkey } = el.dataset;
+  const ci = +el.dataset.colI;
+  const li = +el.dataset.linkI;
+  const prop = el.dataset.arrProp;
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const cols = g.stateArr[+si].fieldValues[fkey];
+  if (Array.isArray(cols) && cols[ci] && cols[ci].links[li]) {
+    if (prop === 'link-text') cols[ci].links[li].text = el.value;
+    else if (prop === 'link-href') cols[ci].links[li].href = el.value;
+  }
+  markDirty(gid);
+}
+
+function onListCountChange(el) {
+  const { gid, si, fkey, ftype } = el.dataset;
+  const newCount = Math.max(0, parseInt(el.value) || 0);
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  let arr = g.stateArr[+si].fieldValues[fkey];
+  if (!Array.isArray(arr)) arr = [];
+
+  while (arr.length < newCount) arr.push(newListItem(ftype, arr.length));
+  arr.splice(newCount);
+  g.stateArr[+si].fieldValues[fkey] = arr;
+
+  // Re-render the list container
+  const prefixMap = { imagelist:'il', simplelist:'sl', newslist:'nl', cardlist:'cl', testimoniallist:'tl', statlist:'stl' };
+  const prefix = prefixMap[ftype] || 'il';
+  const containerId = `${prefix}-${gid}-${si}-${fkey}`;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  // Build HTML for new items
+  let html = '';
+  const f = g.sections[+si]?.fields?.find(f2 => fieldKey(f2) === fkey);
+  if (!f) return;
+  const stateEntry = g.stateArr[+si];
+  // Temporarily set items from arr so buildField can render
+  const origItems = f.items;
+  f.items = arr;
+  stateEntry.fieldValues[fkey] = arr;
+  // Render just the inner list items
+  html = arr.map((item, i) => renderListItem(gid, +si, fkey, ftype, item, i)).join('');
+  f.items = origItems;
+  container.innerHTML = html;
+  markDirty(gid);
+}
+
+function renderListItem(gid, si, fkey, ftype, item, i) {
+  const itemBtns = `<span onclick="event.stopPropagation()">
+    <button class="acc-item-btn add-btn" onclick="confirmItemAction('${gid}','${si}','${fkey}','${ftype}',${i},'add',this)" title="Add item">+</button>
+    <button class="acc-item-btn remove-btn" onclick="confirmItemAction('${gid}','${si}','${fkey}','${ftype}',${i},'remove',this)" title="Remove item">–</button>
+  </span>`;
+  switch(ftype) {
+    case 'imagelist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Image ${i+1}</div>${itemBtns}</div>
+        ${buildImageUploadInline(gid, si, fkey, i, item.src||'')}
+        <div class="field-group" style="margin-top:6px"><div class="field-label">Alt Text</div>
+          <input class="field-input" type="text" value="${esc(item.alt||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="alt" onchange="onListFieldChange(this)">
+        </div></div>`;
+    case 'simplelist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Item ${i+1}</div>${itemBtns}</div>
+        <div class="field-group"><div class="field-label">Title</div>
+          <input class="field-input" type="text" value="${esc(item.title||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="title" onchange="onListFieldChange(this)">
+        </div>
+        <div class="field-group"><div class="field-label">Description</div>
+          <textarea class="field-input" rows="2"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="desc" onchange="onListFieldChange(this)">${esc(item.desc||'')}</textarea>
+        </div></div>`;
+    case 'newslist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Item ${i+1}</div>${itemBtns}</div>
+        <div class="field-group"><div class="field-label">Title</div>
+          <input class="field-input" type="text" value="${esc(item.title||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="title" onchange="onListFieldChange(this)">
+        </div>
+        <div class="field-group"><div class="field-label">Description</div>
+          <textarea class="field-input" rows="2"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="desc" onchange="onListFieldChange(this)">${esc(item.desc||'')}</textarea>
+        </div>
+        <div class="field-group"><div class="field-label">Link</div>
+          <input class="field-input" type="text" value="${esc(item.link||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="link" onchange="onListFieldChange(this)">
+        </div>
+        ${buildImageUploadInline(gid, si, fkey, i, item.imgSrc||'')}</div>`;
+    case 'cardlist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Card ${i+1}</div>${itemBtns}</div>
+        <div class="field-group"><div class="field-label">Name / Title</div>
+          <input class="field-input" type="text" value="${esc(item.name||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="name" onchange="onListFieldChange(this)">
+        </div>
+        <div class="field-group"><div class="field-label">Role / Subtitle</div>
+          <input class="field-input" type="text" value="${esc(item.role||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="role" onchange="onListFieldChange(this)">
+        </div>
+        <div class="field-group"><div class="field-label">Bio / Description</div>
+          <textarea class="field-input" rows="2"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="bio" onchange="onListFieldChange(this)">${esc(item.bio||'')}</textarea>
+        </div>
+        ${buildImageUploadInline(gid, si, fkey, i, item.imgSrc||'')}</div>`;
+    case 'testimoniallist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Testimonial ${i+1}</div>${itemBtns}</div>
+        <div class="field-group"><div class="field-label">Quote Text</div>
+          <textarea class="field-input" rows="3"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="text" onchange="onListFieldChange(this)">${esc(item.text||'')}</textarea>
+        </div>
+        <div class="field-group"><div class="field-label">Author</div>
+          <input class="field-input" type="text" value="${esc(item.author||'')}"
+            data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="author" onchange="onListFieldChange(this)">
+        </div></div>`;
+    case 'statlist':
+      return `<div class="item-card">
+        <div class="item-card-header"><div class="item-card-title">Stat ${i+1}</div>${itemBtns}</div>
+        <div class="field-row">
+          <div class="field-group"><div class="field-label">Number</div>
+            <input class="field-input" type="text" value="${esc(item.number||'')}"
+              data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="number" onchange="onListFieldChange(this)">
+          </div>
+          <div class="field-group"><div class="field-label">Label</div>
+            <input class="field-input" type="text" value="${esc(item.label||'')}"
+              data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="label" onchange="onListFieldChange(this)">
+          </div>
+        </div></div>`;
+    default: return '';
+  }
+}
+
+function newListItem(ftype, i) {
+  const defaults = {
+    imagelist:      { src:'', alt:'' },
+    simplelist:     { title:`Item ${i+1}`, desc:'' },
+    newslist:       { title:`Item ${i+1}`, desc:'', link:'#', imgSrc:'', imgAlt:'' },
+    cardlist:       { name:`Person ${i+1}`, role:'', bio:'', imgSrc:'', imgAlt:'' },
+    testimoniallist:{ text:'', author:'' },
+    statlist:       { number:'0', label:`Stat ${i+1}` },
+    footercols:     { title:`Column ${i+1}`, links:[] },
+    linklist:       { text:'Link', href:'#' },
+  };
+  return defaults[ftype] ? JSON.parse(JSON.stringify(defaults[ftype])) : {};
+}
+
+function handleImageUpload(input) {
+  const { gid, si, fkey, imgId } = input.dataset;
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result;
+    const g = tabGroups.find(x => x.id === gid);
+    if (g) g.stateArr[+si].fieldValues[fkey] = b64;
+    const area = document.getElementById(imgId + '-area');
+    if (area) {
+      area.classList.add('has-image');
+      area.innerHTML = `<input type="file" accept="image/*" data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-img-id="${imgId}" onchange="handleImageUpload(this)">
+        <img class="img-upload-thumb" src="${b64}">`;
+    }
+    markDirty(gid);
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleImageUploadList(input) {
+  const { gid, si, fkey, imgId } = input.dataset;
+  const i = +input.dataset.arrI;
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result;
+    const g = tabGroups.find(x => x.id === gid);
+    if (g) {
+      const arr = g.stateArr[+si].fieldValues[fkey];
+      if (Array.isArray(arr) && arr[i]) arr[i].imgSrc = b64;
+    }
+    const area = document.getElementById(imgId + '-area');
+    if (area) {
+      area.classList.add('has-image');
+      area.innerHTML = `<input type="file" accept="image/*" data-gid="${gid}" data-si="${si}" data-fkey="${fkey}" data-arr-i="${i}" data-arr-prop="imgSrc" data-img-id="${imgId}" onchange="handleImageUploadList(this)">
+        <img class="img-upload-thumb" src="${b64}">`;
+    }
+    markDirty(gid);
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD CHANGES
+// ═══════════════════════════════════════════════════════════
+
+function loadChanges() {
+  const g = activeGroup();
+  if (!g) return;
+  const html = buildHTMLFromState(g);
+  g.previewHTML = html;
+  g.dirty = true;
+  pushHistory(g);
+  const placeholder = document.getElementById('preview-placeholder-' + g.id);
+  const frame = document.getElementById('frame-' + g.id);
+  if (placeholder) placeholder.style.display = 'none';
+  if (frame) { frame.style.display = 'block'; frame.srcdoc = html; }
+  switchTab(g.id, 'preview');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB SYSTEM
+// ═══════════════════════════════════════════════════════════
+
+function renderTabBar() {
+  const container = document.getElementById('tab-groups-container');
+  container.innerHTML = '';
+  tabGroups.forEach((g, gi) => {
+    if (gi > 0) { const sep = document.createElement('div'); sep.className = 'group-sep'; container.appendChild(sep); }
+    const groupEl = document.createElement('div');
+    groupEl.className = 'tab-group';
+
+    const mkTab = (type, label) => {
+      const b = document.createElement('button');
+      b.className = 'tab' + (activeTabId === g.id+'-'+type ? ' active' : '');
+      b.textContent = label;
+      b.onclick = () => switchTab(g.id, type);
+      return b;
+    };
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'tab-close'; closeBtn.title = 'Close'; closeBtn.innerHTML = '✕';
+    closeBtn.onclick = e => { e.stopPropagation(); confirmCloseGroup(g.id); };
+
+    groupEl.appendChild(mkTab('changes', stripExt(g.filename)));
+    groupEl.appendChild(mkTab('preview', stripExt(g.filename) + ' Preview'));
+    groupEl.appendChild(closeBtn);
+    container.appendChild(groupEl);
+  });
+}
+
+function switchTab(gid, type) {
+  activeTabId = gid + '-' + type;
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  let view = document.getElementById('view-' + gid + '-' + type);
+  if (!view) { buildGroupViews(gid); view = document.getElementById('view-' + gid + '-' + type); }
+  if (view) view.classList.add('active');
+  document.getElementById('load-bar').classList.toggle('visible', type === 'changes');
+  renderTabBar();
+}
+
+function buildGroupViews(gid) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const container = document.getElementById('tab-content-container');
+
+  // Changes view
+  let cv = document.getElementById('view-' + gid + '-changes');
+  if (!cv) {
+    cv = document.createElement('div');
+    cv.className = 'tab-view';
+    cv.id = 'view-' + gid + '-changes';
+    container.appendChild(cv);
+  }
+  cv.innerHTML = buildChangesMenu(g);
+
+  // Preview view
+  let pv = document.getElementById('view-' + gid + '-preview');
+  if (!pv) {
+    pv = document.createElement('div');
+    pv.className = 'tab-view';
+    pv.id = 'view-' + gid + '-preview';
+    container.appendChild(pv);
+  }
+  pv.innerHTML = `<div style="display:flex;flex-direction:column;height:100%">
+    <div class="preview-bar">
+      <div class="preview-dot" style="background:#ef4444"></div>
+      <div class="preview-dot" style="background:#f59e0b"></div>
+      <div class="preview-dot" style="background:#22c55e"></div>
+      <span style="margin-left:8px">Preview — ${esc(g.filename)}</span>
+    </div>
+    <div style="flex:1;position:relative;overflow:hidden">
+      <div class="preview-placeholder" id="preview-placeholder-${gid}">
+        <div class="preview-placeholder-icon">🖼️</div>
+        <div class="preview-placeholder-text">No preview yet</div>
+        <div class="preview-placeholder-sub">Click <strong>Load Changes</strong> in the <em>${esc(stripExt(g.filename))}</em> tab to preview your edits</div>
+      </div>
+      <iframe id="frame-${gid}" style="display:none;width:100%;height:100%;border:none"></iframe>
+    </div>
+  </div>`;
+}
+
+function confirmCloseGroup(gid) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  if (g.dirty) {
+    document.getElementById('confirm-title').textContent = `Close "${g.filename}"?`;
+    document.getElementById('confirm-msg').textContent = 'Unsaved changes will be lost.';
+    document.getElementById('confirm-ok').onclick = () => { closeGroup(gid); closeModal(); };
+    document.getElementById('confirm-modal').classList.add('open');
+  } else closeGroup(gid);
+}
+
+function closeGroup(gid) {
+  tabGroups = tabGroups.filter(g => g.id !== gid);
+  document.getElementById('view-' + gid + '-changes')?.remove();
+  document.getElementById('view-' + gid + '-preview')?.remove();
+  if (activeTabId?.startsWith(gid)) {
+    activeTabId = tabGroups.length ? tabGroups[tabGroups.length-1].id + '-changes' : null;
+  }
+  renderTabBar();
+  if (!tabGroups.length) {
+    document.getElementById('welcome').style.display = 'flex';
+    document.getElementById('tab-content-container').style.display = 'none';
+    document.getElementById('load-bar').classList.remove('visible');
+  } else if (activeTabId) {
+    const parts = activeTabId.match(/^(.+)-(changes|preview)$/);
+    if (parts) switchTab(parts[1], parts[2]);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// UNDO / REDO
+// ═══════════════════════════════════════════════════════════
+
+function pushHistory(g) {
+  g.history = g.history.slice(0, g.historyIndex + 1);
+  g.history.push(JSON.parse(JSON.stringify(g.stateArr)));
+  if (g.history.length > 50) g.history.shift();
+  g.historyIndex = g.history.length - 1;
+}
+
+function doUndo() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g || g.historyIndex <= 0) return;
+  g.historyIndex--;
+  g.stateArr = JSON.parse(JSON.stringify(g.history[g.historyIndex]));
+  rebuildChangesMenu(g);
+}
+
+function doRedo() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g || g.historyIndex >= g.history.length - 1) return;
+  g.historyIndex++;
+  g.stateArr = JSON.parse(JSON.stringify(g.history[g.historyIndex]));
+  rebuildChangesMenu(g);
+}
+
+function rebuildChangesMenu(g) {
+  const view = document.getElementById('view-' + g.id + '-changes');
+  if (view) view.innerHTML = buildChangesMenu(g);
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILE OPS
+// ═══════════════════════════════════════════════════════════
+
+function openFilePicker() {
+  closeAllMenus();
+  document.getElementById('file-input').click();
+}
+
+function openFolderPicker() {
+  closeAllMenus();
+  document.getElementById('folder-input').click();
+}
+
+document.getElementById('file-input').addEventListener('change', function() {
+  if (this.files.length) handleMultiFileInput(this);
+});
+
+document.getElementById('folder-input').addEventListener('change', function() {
+  if (this.files.length) handleMultiFileInput(this);
+});
+
+function handleMultiFileInput(input) {
+  const files = [...input.files].filter(f => /\.html?$/i.test(f.name));
+  if (!files.length) return;
+  loadFilesSequentially(files);
+  input.value = '';
+}
+
+function handleFileInput(input) {
+  // Legacy single-file handler — now just routes to multi
+  handleMultiFileInput(input);
+}
+
+function loadFilesSequentially(files) {
+  let i = 0;
+  function next() {
+    if (i >= files.length) return;
+    const file = files[i++];
+    const reader = new FileReader();
+    reader.onload = e => {
+      loadHTMLFile(file.name, e.target.result);
+      next();
+    };
+    reader.readAsText(file);
+  }
+  next();
+}
+
+function newFile() {
+  closeAllMenus();
+  loadHTMLFile('untitled.html', '<!DOCTYPE html><html><head><title>New Page</title></head><body><header id="header"><nav><a class="logo" href="#">Brand</a><ul><li><a href="#">Home</a></li><li><a href="#">About</a></li></ul></nav></header><section id="hero" class="hero"><h1>Welcome</h1><p>Your content here.</p><a class="btn" href="#">Get Started</a></section><footer id="footer"><small class="copyright">© 2024 Your Company</small></footer></body></html>');
+}
+
+function saveFile() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g) return;
+  downloadHTML(g.previewHTML || g.originalHTML, g.filename);
+  g.dirty = false;
+}
+
+function saveFileAs() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g) return;
+  const name = prompt('Save as:', g.filename);
+  if (!name) return;
+  g.filename = name;
+  downloadHTML(g.previewHTML || g.originalHTML, name);
+  renderTabBar();
+}
+
+function renameFile() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g) return;
+  const name = prompt('Rename to:', g.filename);
+  if (name) { g.filename = name; renderTabBar(); }
+}
+
+function printFile() {
+  closeAllMenus();
+  const g = activeGroup();
+  if (!g) return;
+  const frame = document.getElementById('frame-' + g.id);
+  if (frame && frame.style.display !== 'none') frame.contentWindow.print();
+  else alert('Load Changes first to generate a preview, then print.');
+}
+
+function downloadHTML(html, filename) {
+  const blob = new Blob([html], { type:'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ═══════════════════════════════════════════════════════════
+// FIELD-LEVEL +/- CONFIRMATION (non-list single fields)
+// ═══════════════════════════════════════════════════════════
+
+function confirmFieldAction(gid, si, fkey, action, btn) {
+  const wrap = btn.parentElement;
+  const isAdd = action === 'add';
+  const cls = isAdd ? 'add-confirm' : 'remove-confirm';
+  const label = isAdd ? '+ Duplicate?' : '– Remove?';
+  wrap.innerHTML = `<span class="acc-confirm-box ${cls}" onclick="doFieldAction('${gid}','${si}','${fkey}','${action}',this)"><span class="conf-q">?</span> ${label}</span>
+    <span class="acc-confirm-box" style="background:#2a2a30;border-color:#3a3a40;color:#71717a;cursor:pointer" onclick="cancelFieldConfirm(this,'${gid}','${si}','${fkey}')">✕</span>`;
+}
+
+function cancelFieldConfirm(el, gid, si, fkey) {
+  const wrap = el.parentElement;
+  wrap.innerHTML = `<button class="acc-item-btn add-btn" title="Duplicate field" onclick="confirmFieldAction('${gid}','${si}','${fkey}','add',this)">+</button>
+    <button class="acc-item-btn remove-btn" title="Remove field" onclick="confirmFieldAction('${gid}','${si}','${fkey}','remove',this)">–</button>`;
+}
+
+function doFieldAction(gid, si, fkey, action, el) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const sec = g.sections[+si];
+  if (!sec) return;
+  const fIdx = sec.fields.findIndex(f => fieldKey(f) === fkey);
+  if (fIdx === -1) return;
+
+  if (action === 'remove') {
+    sec.fields.splice(fIdx, 1);
+    delete g.stateArr[+si].fieldValues[fkey];
+  } else {
+    // Duplicate the field with a new fid
+    const orig = sec.fields[fIdx];
+    const newField = { ...orig, fid: orig.fid + 1000 + Math.floor(Math.random()*1000) };
+    sec.fields.splice(fIdx + 1, 0, newField);
+    g.stateArr[+si].fieldValues[fieldKey(newField)] = g.stateArr[+si].fieldValues[fkey] || '';
+  }
+  rebuildChangesMenu(g);
+  markDirty(gid);
+}
+
+// ═══════════════════════════════════════════════════════════
+// FULL CODE OVERLAY
+// ═══════════════════════════════════════════════════════════
+
+let _overlayGid = null, _overlaySi = null;
+
+function showSectionCode(gid, si) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const sec = g.sections[+si];
+  if (!sec) return;
+  const html = sec.el ? sec.el.outerHTML : sec.outerHTML || '';
+  _overlayGid = gid;
+  _overlaySi = si;
+  document.getElementById('code-overlay-title').textContent = `${sec.icon} ${sec.label} — Full HTML`;
+  // Ensure HTML mode
+  document.getElementById('code-overlay-textarea').style.display = '';
+  document.getElementById('css-overlay-panel').style.display = 'none';
+  document.getElementById('code-overlay-save-btn').style.display = '';
+  document.getElementById('code-overlay-textarea').value = html;
+  document.getElementById('code-overlay').classList.add('open');
+  const ta = document.getElementById('code-overlay-textarea');
+  ta.focus();
+  ta.setSelectionRange(0, 0);
+  ta.scrollTop = 0;
+}
+
+function closeCodeOverlay() {
+  document.getElementById('code-overlay').classList.remove('open');
+  document.getElementById('code-overlay-textarea').style.display = '';
+  document.getElementById('css-overlay-panel').style.display = 'none';
+  document.getElementById('code-overlay-save-btn').style.display = '';
+  _overlayGid = null;
+  _overlaySi = null;
+}
+
+function copyOverlayCode() {
+  const text = document.getElementById('code-overlay-textarea').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.code-overlay-copy');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+function saveOverlayCode() {
+  if (_overlayGid === null || _overlaySi === null) return;
+  const g = tabGroups.find(x => x.id === _overlayGid);
+  if (!g) return;
+  const si = +_overlaySi;
+  const newHTML = document.getElementById('code-overlay-textarea').value;
+
+  // Parse the edited HTML into a new element
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = newHTML;
+  const newEl = wrapper.firstElementChild;
+  if (!newEl) { alert('Invalid HTML — no element found.'); return; }
+
+  // Replace the element in the original parsed doc
+  const oldEl = g.sections[si]?.el;
+  if (oldEl && oldEl.parentNode) {
+    oldEl.parentNode.replaceChild(newEl, oldEl);
+  }
+
+  // Update the section descriptor and re-extract fields
+  g.sections[si].el = newEl;
+  g.sections[si].outerHTML = newEl.outerHTML;
+  g.sections[si].fields = extractSectionFields(g.sections[si]);
+
+  // Rebuild the originalHTML from the updated parsedDoc
+  g.originalHTML = '<!DOCTYPE html>' + g.parsedDoc.documentElement.outerHTML;
+
+  // Rebuild state for this section
+  const newEntry = buildInitialState([g.sections[si]])[0];
+  g.stateArr[si] = newEntry;
+
+  // Rebuild the changes menu and mark dirty
+  rebuildChangesMenu(g);
+  markDirty(_overlayGid);
+
+  // Flash save confirmation
+  const btn = document.querySelector('.code-overlay-save');
+  const orig = btn.textContent;
+  btn.textContent = '✓ Applied!';
+  btn.style.background = '#166534';
+  setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1800);
+
+  // Update textarea title in case el tag changed
+  const sec = g.sections[si];
+  document.getElementById('code-overlay-title').textContent = `${sec.icon} ${sec.label} — Full HTML`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPAND / MINIMIZE ALL ACCORDIONS
+// ═══════════════════════════════════════════════════════════
+
+function expandAllAccordions() {
+  closeAllMenus();
+  document.querySelectorAll('.acc-section').forEach(s => s.classList.add('open'));
+  document.querySelectorAll('.js-section').forEach(s => s.classList.add('open'));
+}
+
+function minimizeAllAccordions() {
+  closeAllMenus();
+  document.querySelectorAll('.acc-section').forEach(s => s.classList.remove('open'));
+  document.querySelectorAll('.js-section').forEach(s => s.classList.remove('open'));
+}
+
+// ═══════════════════════════════════════════════════════════
+// ITEM-LEVEL +/- CONFIRMATION
+// ═══════════════════════════════════════════════════════════
+
+function confirmItemAction(gid, si, fkey, ftype, idx, action, btn) {
+  // Replace the button with a confirm box
+  const wrap = btn.parentElement;
+  const isAdd = action === 'add';
+  const cls = isAdd ? 'add-confirm' : 'remove-confirm';
+  const label = isAdd ? '+ Add?' : '– Remove?';
+  const orig = wrap.innerHTML;
+  wrap.innerHTML = `<span class="acc-confirm-box ${cls}" onclick="doItemAction('${gid}','${si}','${fkey}','${ftype}',${idx},'${action}',this)"><span class="conf-q">?</span> ${label}</span>
+    <span class="acc-confirm-box" style="background:#2a2a30;border-color:#3a3a40;color:#71717a;cursor:pointer" onclick="cancelItemConfirm(this,'${gid}','${si}','${fkey}','${ftype}',${idx})">✕</span>`;
+}
+
+function cancelItemConfirm(el, gid, si, fkey, ftype, idx) {
+  const wrap = el.parentElement;
+  wrap.innerHTML = `<button class="acc-item-btn add-btn" onclick="confirmItemAction('${gid}','${si}','${fkey}','${ftype}',${idx},'add',this)" title="Add item">+</button>
+    <button class="acc-item-btn remove-btn" onclick="confirmItemAction('${gid}','${si}','${fkey}','${ftype}',${idx},'remove',this)" title="Remove item">–</button>`;
+}
+
+function doItemAction(gid, si, fkey, ftype, idx, action, el) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  let arr = g.stateArr[+si].fieldValues[fkey];
+  if (!Array.isArray(arr)) arr = [];
+
+  if (action === 'remove') {
+    arr.splice(idx, 1);
+  } else {
+    arr.splice(idx + 1, 0, newListItem(ftype, idx + 1));
+  }
+  g.stateArr[+si].fieldValues[fkey] = arr;
+
+  // Re-render the container
+  const prefixMap = { imagelist:'il', simplelist:'sl', newslist:'nl', cardlist:'cl', testimoniallist:'tl', statlist:'stl', linklist:'ll', footercols:'fc' };
+  const prefix = prefixMap[ftype] || 'il';
+  const containerId = `${prefix}-${gid}-${si}-${fkey}`;
+  const container = document.getElementById(containerId);
+  if (container) {
+    container.innerHTML = arr.map((item, i) => renderListItem(gid, +si, fkey, ftype, item, i)).join('');
+  }
+  // Also update count input if present
+  const countInput = document.querySelector(`input[data-gid="${gid}"][data-si="${si}"][data-fkey="${fkey}"][data-ftype="${ftype}"]`);
+  if (countInput) countInput.value = arr.length;
+  markDirty(gid);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SECTION-LEVEL +/- CONFIRMATION
+// ═══════════════════════════════════════════════════════════
+
+function confirmSecAction(gid, skey, action, btn) {
+  const wrap = btn.parentElement;
+  const isAdd = action === 'add';
+  const cls = isAdd ? 'add-confirm' : 'remove-confirm';
+  const label = isAdd ? '+ Duplicate?' : '– Remove?';
+  wrap.innerHTML = `<span class="acc-confirm-box ${cls}" onclick="doSecAction('${gid}','${skey}','${action}',this)"><span class="conf-q">?</span> ${label}</span>
+    <span class="acc-confirm-box" style="background:#2a2a30;border-color:#3a3a40;color:#71717a;cursor:pointer" onclick="cancelSecConfirm(this,'${gid}','${skey}')">✕</span>`;
+}
+
+function cancelSecConfirm(el, gid, skey) {
+  const wrap = el.parentElement;
+  wrap.innerHTML = `<button class="acc-sec-btn add-btn" onclick="confirmSecAction('${gid}','${skey}','add',this)">+</button>
+    <button class="acc-sec-btn remove-btn" onclick="confirmSecAction('${gid}','${skey}','remove',this)">–</button>`;
+}
+
+function doSecAction(gid, skey, action, el) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const si = parseInt(skey.replace('s',''));
+  if (action === 'remove') {
+    g.sections.splice(si, 1);
+    g.stateArr.splice(si, 1);
+  } else {
+    // Duplicate section
+    const secCopy = JSON.parse(JSON.stringify({ ...g.sections[si], el: undefined }));
+    secCopy.el = g.sections[si].el;
+    const stateCopy = JSON.parse(JSON.stringify(g.stateArr[si]));
+    g.sections.splice(si + 1, 0, secCopy);
+    g.stateArr.splice(si + 1, 0, stateCopy);
+  }
+  rebuildChangesMenu(g);
+  markDirty(gid);
+}
+
+// ═══════════════════════════════════════════════════════════
+// JS SECTION BUILDER
+// ═══════════════════════════════════════════════════════════
+
+function buildJSSection(g) {
+  const doc = new DOMParser().parseFromString(g.originalHTML, 'text/html');
+  const scripts = [...doc.querySelectorAll('script')];
+  if (!scripts.length) return '';
+
+  const blocks = scripts.map((s, i) => {
+    const src = s.getAttribute('src');
+    if (src) {
+      return `<div class="js-script-label">Script ${i+1} — External: <code>${esc(src)}</code></div>`;
+    }
+    const code = s.textContent.trim();
+    if (!code) return '';
+    const blockId = `js-block-${g.id}-${i}`;
+    const taId = `js-ta-${g.id}-${i}`;
+    return `<div class="js-script-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Script ${i+1} — Inline (${code.length.toLocaleString()} chars)</span>
+        <button class="code-overlay-save" style="font-size:11px;padding:3px 10px" onclick="saveJSBlock('${g.id}',${i})">💾 Save</button>
+      </div>
+      <div id="${blockId}">
+        <textarea id="${taId}" class="js-code-block" style="width:100%;background:#0d0d10;border:none;outline:none;resize:vertical;color:#a5b4fc;font-family:var(--font-mono);font-size:12px;line-height:1.7;padding:8px;min-height:160px;box-sizing:border-box;tab-size:2;white-space:pre;overflow-x:auto" spellcheck="false"></textarea>
+      </div>
+      <script data-js-target="${taId}" type="text/plain-store">${encodeURIComponent(code)}<\/script>`;
+  }).filter(Boolean).join('');
+
+  if (!blocks) return '';
+
+  return `<div class="js-section" id="js-section-${g.id}">
+    <div class="js-section-header" onclick="toggleJsSection('${g.id}')">
+      <span style="font-size:15px">⚙️</span>
+      <span style="font-size:13px;font-weight:600;color:var(--text-label);flex:1">JavaScript</span>
+      <span style="font-size:10px;font-family:var(--font-mono);background:#2a2a30;color:#94a3b8;padding:2px 6px;border-radius:4px;border:1px solid #3a3a40">${scripts.length} script${scripts.length!==1?'s':''}</span>
+      <span class="js-section-chevron">▼</span>
+    </div>
+    <div class="js-section-body">${blocks}</div>
+  </div>`;
+}
+
+function toggleJsSection(gid) {
+  const sec = document.getElementById('js-section-' + gid);
+  if (!sec) return;
+  const wasOpen = sec.classList.contains('open');
+  sec.classList.toggle('open');
+  if (!wasOpen) {
+    sec.querySelectorAll('script[data-js-target]').forEach(store => {
+      const target = document.getElementById(store.dataset.jsTarget);
+      if (target && !target.dataset.populated) {
+        target.value = decodeURIComponent(store.textContent);
+        target.dataset.populated = '1';
+      }
+    });
+  }
+}
+
+function saveJSBlock(gid, scriptIdx) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const taId = `js-ta-${gid}-${scriptIdx}`;
+  const ta = document.getElementById(taId);
+  if (!ta) return;
+  const newCode = ta.value;
+
+  // Parse document and replace the Nth inline script
+  const doc = new DOMParser().parseFromString(g.originalHTML, 'text/html');
+  const scripts = [...doc.querySelectorAll('script')].filter(s => !s.getAttribute('src'));
+  if (scripts[scriptIdx]) {
+    scripts[scriptIdx].textContent = newCode;
+  }
+  g.originalHTML = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  markDirty(gid);
+
+  // Flash feedback on save button
+  const btn = ta.closest('.js-section-body').querySelectorAll('.code-overlay-save')[scriptIdx] ||
+              ta.parentElement.previousElementSibling?.querySelector('.code-overlay-save');
+  // Find it more reliably:
+  const allSaveBtns = document.querySelectorAll(`#js-section-${gid} .code-overlay-save`);
+  const saveBtn = allSaveBtns[scriptIdx] || allSaveBtns[0];
+  if (saveBtn) {
+    const orig = saveBtn.textContent;
+    saveBtn.textContent = '✓ Saved!';
+    setTimeout(() => saveBtn.textContent = orig, 1600);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CSS STYLE OVERLAY
+// ═══════════════════════════════════════════════════════════
+
+function showSectionCSS(gid, si) {
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const sec = g.sections[+si];
+  if (!sec || !sec.el) return;
+
+  // Collect all selectors present on the section element and its descendants
+  const el = sec.el;
+  const allEls = [el, ...el.querySelectorAll('*')];
+
+  // Build a set of all classes, IDs, and tag names in this subtree
+  const tags = new Set();
+  const classes = new Set();
+  const ids = new Set();
+  allEls.forEach(node => {
+    tags.add(node.tagName.toLowerCase());
+    node.classList.forEach(c => classes.add(c));
+    if (node.id) ids.add(node.id);
+  });
+
+  // Parse all <style> blocks from the original HTML
+  const docParsed = new DOMParser().parseFromString(g.originalHTML, 'text/html');
+  const styleBlocks = [...docParsed.querySelectorAll('style')];
+  const allCSS = styleBlocks.map(s => s.textContent).join('\n');
+
+  // Parse CSS rules with a regex — extract selector+block pairs
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+  const localRules = [];   // from <style> in this file
+  const globalRules = [];  // :root, *, body, html, universal
+
+  let m;
+  while ((m = ruleRe.exec(allCSS)) !== null) {
+    const selectorBlock = m[1].trim();
+    const declarations = m[2].trim();
+    if (!declarations) continue;
+
+    // Check if universal/global
+    const isGlobal = /^(\*|:root|html|body)/.test(selectorBlock.trim());
+    // Check if any selector token matches something in the section
+    const selTokens = selectorBlock.split(',').map(s => s.trim());
+    const matches = selTokens.some(sel => {
+      // Check tag match
+      const tagMatch = tags.has(sel.replace(/[:.#\[\s>+~].*/, '').toLowerCase());
+      // Check class match
+      const clsMatches = [...classes].some(c => sel.includes('.' + c));
+      // Check ID match
+      const idMatches = [...ids].some(id => sel.includes('#' + id));
+      return tagMatch || clsMatches || idMatches || isGlobal;
+    });
+
+    if (matches || isGlobal) {
+      const entry = { selector: selectorBlock, declarations, isGlobal };
+      (isGlobal ? globalRules : localRules).push(entry);
+    }
+  }
+
+  // Render HTML for the CSS panel
+  function ruleHTML(r) {
+    const tag = r.isGlobal
+      ? '<span class="css-rule-tag global">global</span>'
+      : '<span class="css-rule-tag local">local</span>';
+    const cls = r.isGlobal ? 'css-rule-global' : 'css-rule-local';
+    return `<div class="css-rule-block ${cls}"><strong style="color:#e2e8f0">${esc(r.selector)}</strong> {${tag}\n  ${esc(r.declarations.split(';').filter(d=>d.trim()).map(d=>d.trim()).join(';\n  '))};\n}</div>`;
+  }
+
+  let content = '';
+  if (globalRules.length) {
+    content += `<div class="css-section-head">Global Rules (${globalRules.length})</div>`;
+    content += globalRules.map(ruleHTML).join('');
+  }
+  if (localRules.length) {
+    content += `<div class="css-section-head">Local Rules matching this section (${localRules.length})</div>`;
+    content += localRules.map(ruleHTML).join('');
+  }
+  if (!globalRules.length && !localRules.length) {
+    content = `<div style="color:var(--text-muted);font-size:13px;padding:12px 0">No matching CSS rules found in inline styles for this section.</div>`;
+  }
+
+  // Show CSS panel mode
+  _overlayGid = gid;
+  _overlaySi = si;
+  document.getElementById('code-overlay-title').textContent = `🎨 ${sec.icon} ${sec.label} — CSS Styles`;
+  document.getElementById('code-overlay-textarea').style.display = 'none';
+  const panel = document.getElementById('css-overlay-panel');
+  panel.style.display = 'block';
+  document.getElementById('css-overlay-content').innerHTML = content;
+  document.getElementById('code-overlay-save-btn').style.display = 'none';
+  document.getElementById('code-overlay').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+// OVERLAY RESIZE DRAG
+// ═══════════════════════════════════════════════════════════
+
+function initOverlayResize() {
+  const handle = document.getElementById('code-overlay-resize');
+  const box = document.getElementById('code-overlay-box');
+  if (!handle || !box) return;
+  let startX, startY, startW, startH;
+
+  handle.addEventListener('mousedown', e => {
+    e.preventDefault();
+    startX = e.clientX;
+    startY = e.clientY;
+    startW = box.offsetWidth;
+    startH = box.offsetHeight;
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', stopDrag);
+  });
+
+  function onDrag(e) {
+    const newW = Math.max(480, startW + (e.clientX - startX));
+    const newH = Math.max(340, startH + (e.clientY - startY));
+    box.style.width = newW + 'px';
+    box.style.height = newH + 'px';
+    box.style.maxWidth = 'none';
+  }
+  function stopDrag() {
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup', stopDrag);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initOverlayResize);
+
+// ═══════════════════════════════════════════════════════════
+// FILE CACHE (saves content so recently-used files can be re-accessed if needed)
+// ═══════════════════════════════════════════════════════════
+
+function saveRecent(filename, html) {
+  let r = JSON.parse(localStorage.getItem('cf_recent') || '[]');
+  r = [filename, ...r.filter(f => f !== filename)].slice(0, 20);
+  localStorage.setItem('cf_recent', JSON.stringify(r));
+  // Store actual HTML content so we can reopen it
+  if (html) {
+    try {
+      localStorage.setItem('cf_content_' + filename, html);
+    } catch(e) {
+      // localStorage quota exceeded — store without content
+      console.warn('Could not cache file content:', e);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// FIND
+// ═══════════════════════════════════════════════════════════
+
+function openFind() {
+  closeAllMenus();
+  document.getElementById('find-bar').classList.add('visible');
+  document.getElementById('find-input').focus();
+}
+function closeFind() {
+  document.getElementById('find-bar').classList.remove('visible');
+  clearFindHighlights();
+  document.getElementById('find-input').value = '';
+}
+function doFind(q) {
+  clearFindHighlights();
+  if (!q.trim()) return;
+  const lq = q.toLowerCase();
+  let firstMatch = null;
+  document.querySelectorAll('.acc-title,.field-label,.item-card-title,.subsection-label,.field-input,.acc-body').forEach(el => {
+    const text = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+    if (text.toLowerCase().includes(lq)) {
+      // Open parent accordion
+      const sec = el.closest('.acc-section');
+      if (sec) sec.classList.add('open');
+      // Highlight the label/title element (not inputs)
+      if (!['INPUT','TEXTAREA','SELECT'].includes(el.tagName)) {
+        el.classList.add('highlight-find');
+        if (!firstMatch) firstMatch = el;
+      }
+    }
+  });
+  if (firstMatch) {
+    firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+function clearFindHighlights() {
+  document.querySelectorAll('.highlight-find').forEach(el => el.classList.remove('highlight-find'));
+}
+
+// ═══════════════════════════════════════════════════════════
+// ACCORDION
+// ═══════════════════════════════════════════════════════════
+
+function toggleAcc(gid, skey) {
+  document.getElementById(`acc-${gid}-${skey}`)?.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL / MENU
+// ═══════════════════════════════════════════════════════════
+
+function closeModal() { document.getElementById('confirm-modal').classList.remove('open'); }
+
+function toggleMenu(name) {
+  const dd = document.getElementById('dd-' + name);
+  const btn = dd?.previousElementSibling;
+  const wasOpen = dd?.classList.contains('open');
+  document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('open'));
+  if (!wasOpen) { dd?.classList.add('open'); btn?.classList.add('open'); }
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('open'));
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.menu-item')) closeAllMenus();
+});
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════════
+
+document.addEventListener('keydown', e => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key==='z' && !e.shiftKey){ e.preventDefault(); doUndo(); }
+  if (mod && (e.key==='y' || (e.key==='z' && e.shiftKey))){ e.preventDefault(); doRedo(); }
+  if (mod && e.key==='s'){ e.preventDefault(); saveFile(); }
+  if (mod && e.key==='o'){ e.preventDefault(); openFilePicker(); }
+  if (mod && e.key==='f'){ e.preventDefault(); openFind(); }
+  if (e.key==='Escape'){ closeAllMenus(); closeFind(); closeModal(); closeCodeOverlay(); }
+});
+
+// ═══════════════════════════════════════════════════════════
+// DRAG & DROP
+// ═══════════════════════════════════════════════════════════
+
+const dz = document.getElementById('welcome-dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  handleDroppedItems(e.dataTransfer);
+});
+document.getElementById('main').addEventListener('dragover', e => e.preventDefault());
+document.getElementById('main').addEventListener('drop', e => {
+  e.preventDefault();
+  handleDroppedItems(e.dataTransfer);
+});
+
+async function handleDroppedItems(dataTransfer) {
+  const htmlFiles = [];
+
+  // Try File System Access API entries (supports folders)
+  const items = [...(dataTransfer.items || [])];
+  if (items.length && items[0].webkitGetAsEntry) {
+    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean);
+    await collectHTMLFromEntries(entries, htmlFiles);
+  } else {
+    // Fallback: flat file list
+    const files = [...(dataTransfer.files || [])].filter(f => /\.html?$/i.test(f.name));
+    htmlFiles.push(...files);
+  }
+
+  if (htmlFiles.length) loadFilesSequentially(htmlFiles);
+}
+
+function collectHTMLFromEntries(entries, out) {
+  const promises = entries.map(entry => {
+    if (entry.isFile) {
+      return new Promise(resolve => {
+        entry.file(f => {
+          if (/\.html?$/i.test(f.name)) out.push(f);
+          resolve();
+        }, resolve);
+      });
+    } else if (entry.isDirectory) {
+      return new Promise(resolve => {
+        const reader = entry.createReader();
+        function readAll(acc) {
+          reader.readEntries(results => {
+            if (!results.length) {
+              collectHTMLFromEntries(acc, out).then(resolve);
+            } else {
+              readAll([...acc, ...results]);
+            }
+          }, resolve);
+        }
+        readAll([]);
+      });
+    }
+    return Promise.resolve();
+  });
+  return Promise.all(promises);
+}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stripExt(n){ return n.replace(/\.html?$/i,''); }
+function activeGroup(){ if(!activeTabId) return null; const gid=activeTabId.replace(/-(changes|preview)$/,''); return tabGroups.find(g=>g.id===gid)||null; }
+function markDirty(gid){ const g=tabGroups.find(x=>x.id===gid); if(g) g.dirty=true; }
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+</script>
+</body>
+</html>
