@@ -229,9 +229,68 @@ input[type=file].hidden-file{display:none}
 .js-script-label:first-child{margin-top:0}
 
 /* VIEW EXPAND/MINIMIZE BUTTONS */
-.view-accordion-controls{display:flex;gap:6px;margin-bottom:12px}
+.view-accordion-controls{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .view-ctrl-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;border:1px solid var(--border-dark);background:var(--bg-panel);color:var(--text-label);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;transition:all .12s}
 .view-ctrl-btn:hover{background:var(--bg-section);border-color:var(--accent);color:var(--text-body)}
+.view-ctrl-btn.add-sec-btn{border-color:#166534;background:#14532d;color:#86efac}
+.view-ctrl-btn.add-sec-btn:hover{background:#166534;color:#bbf7d0}
+
+/* DRAG HANDLE ON ACC-HEADER */
+.acc-drag-handle{cursor:grab;color:var(--text-muted);font-size:13px;padding:0 4px;user-select:none;flex-shrink:0;opacity:.5;transition:opacity .12s}
+.acc-drag-handle:hover{opacity:1}
+.acc-section.dragging{opacity:.35;border:2px dashed var(--accent)!important}
+.acc-section.drag-over-top{border-top:2px solid var(--accent)!important}
+.acc-section.drag-over-bottom{border-bottom:2px solid var(--accent)!important}
+
+/* ADD SECTION MODAL */
+.add-sec-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:5000;align-items:center;justify-content:center;padding:24px}
+.add-sec-overlay.open{display:flex}
+.add-sec-box{background:#18181b;border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(0,0,0,.6)}
+.add-sec-header{padding:16px 18px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.add-sec-header h3{font-size:15px;font-weight:700;color:var(--text-body);margin:0 0 4px}
+.add-sec-header p{font-size:12px;color:var(--text-muted);margin:0}
+.add-sec-body{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.add-sec-body::-webkit-scrollbar{width:5px}
+.add-sec-body::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}
+.sec-type-card{background:#1c1c1f;border:1px solid var(--border);border-radius:10px;padding:12px 10px;cursor:pointer;transition:all .14s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.sec-type-card:hover{background:#252529;border-color:var(--accent);transform:translateY(-1px)}
+.sec-type-card .stc-icon{font-size:24px;line-height:1}
+.sec-type-card .stc-label{font-size:12px;font-weight:600;color:var(--text-body)}
+.sec-type-card .stc-desc{font-size:10px;color:var(--text-muted);line-height:1.4}
+.add-sec-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;flex-shrink:0}
+
+/* ANIMATE MODAL */
+.animate-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:5000;align-items:center;justify-content:center;padding:24px}
+.animate-overlay.open{display:flex}
+.animate-box{background:#18181b;border:1px solid var(--border);border-radius:14px;width:100%;max-width:580px;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(0,0,0,.6)}
+.animate-header{padding:16px 18px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.animate-header h3{font-size:15px;font-weight:700;color:var(--text-body);margin:0 0 4px}
+.animate-header p{font-size:12px;color:var(--text-muted);margin:0}
+.animate-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.animate-body::-webkit-scrollbar{width:5px}
+.animate-body::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}
+.anim-option{background:#1c1c1f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .14s;display:flex;align-items:flex-start;gap:12px}
+.anim-option:hover{background:#252529;border-color:var(--accent)}
+.anim-option.selected{border-color:var(--accent);background:#1e1b4b}
+.anim-option-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.anim-option-info{flex:1}
+.anim-option-title{font-size:13px;font-weight:600;color:var(--text-body);margin-bottom:3px}
+.anim-option-desc{font-size:11px;color:var(--text-muted);line-height:1.5}
+.anim-option-config{margin-top:10px;display:none;flex-direction:column;gap:8px}
+.anim-option.selected .anim-option-config{display:flex}
+.anim-cfg-row{display:flex;align-items:center;gap:8px}
+.anim-cfg-label{font-size:11px;color:var(--text-muted);min-width:90px}
+.anim-cfg-input{flex:1;padding:5px 8px;border:1px solid var(--border-dark);border-radius:5px;background:#111113;color:var(--text-body);font-family:var(--font);font-size:12px;outline:none}
+.anim-cfg-input:focus{border-color:var(--accent)}
+.animate-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.animate-btn{padding:8px 18px;border-radius:7px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .13s}
+.animate-apply-btn{background:var(--accent);color:#fff}
+.animate-apply-btn:hover{background:var(--accent-hover)}
+.animate-remove-btn{background:#2e1a1a;border:1px solid #991b1b;color:#f87171}
+.animate-remove-btn:hover{background:#7f1d1d}
+.anim-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;background:#1e1b4b;border:1px solid #3730a3;color:#a5b4fc;font-size:10px;font-weight:600;margin-top:6px}
+.animate-btn-trigger{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:5px;border:1px solid #2d1f4d;background:#1a1428;color:#c4b5fd;font-family:var(--font);font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;margin-top:10px;margin-left:6px}
+.animate-btn-trigger:hover{background:#241a3a;border-color:#7c3aed;color:#e9d5ff}
 
 /* ITEM CARD HEADER ROW */
 .item-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -360,6 +419,38 @@ input[type=file].hidden-file{display:none}
 <!-- LOAD CHANGES BAR -->
 <div class="load-bar" id="load-bar">
   <button class="load-changes-btn" onclick="loadChanges()">💾 Save & Preview</button>
+</div>
+
+<!-- ADD SECTION MODAL -->
+<div class="add-sec-overlay" id="add-sec-overlay" onclick="if(event.target===this)closeAddSection()">
+  <div class="add-sec-box">
+    <div class="add-sec-header">
+      <h3>➕ Add New Section</h3>
+      <p>Choose a section type to insert below the current position</p>
+    </div>
+    <div class="add-sec-body" id="add-sec-body"></div>
+    <div class="add-sec-footer">
+      <button class="btn-ghost" onclick="closeAddSection()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANIMATE MODAL -->
+<div class="animate-overlay" id="animate-overlay" onclick="if(event.target===this)closeAnimate()">
+  <div class="animate-box">
+    <div class="animate-header">
+      <h3 id="animate-title">✨ Animate Section</h3>
+      <p>Choose an animation effect to apply to this section</p>
+    </div>
+    <div class="animate-body" id="animate-body"></div>
+    <div class="animate-footer">
+      <button class="animate-btn animate-remove-btn" onclick="removeAnimation()">✕ Remove Animation</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" onclick="closeAnimate()">Cancel</button>
+        <button class="animate-btn animate-apply-btn" onclick="applyAnimation()">✨ Apply</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -974,7 +1065,7 @@ function buildChangesMenu(g) {
   return `<div class="changes-menu" id="changes-menu-${g.id}">
     <div class="changes-header">
       <h2>${esc(g.filename)}</h2>
-      <p>${g.sections.length} section${g.sections.length!==1?'s':''} detected • Edit fields below, then click Save Changes</p>
+      <p>${g.sections.length} section${g.sections.length!==1?'s':''} detected • Edit fields below, then click Save & Preview</p>
     </div>
     <div class="info-banner">
       <strong>Detected from your file:</strong> ${g.sections.map(s=>`${s.icon} ${s.label}`).join(' &nbsp;·&nbsp; ')}
@@ -982,8 +1073,9 @@ function buildChangesMenu(g) {
     <div class="view-accordion-controls">
       <button class="view-ctrl-btn" onclick="expandAllAccordions()">▼ Expand All</button>
       <button class="view-ctrl-btn" onclick="minimizeAllAccordions()">▲ Minimize All</button>
+      <button class="view-ctrl-btn add-sec-btn" onclick="openAddSection('${g.id}', -1)">＋ Add Section</button>
     </div>
-    <div class="accordion" id="accordion-${g.id}">${sectionHTML}</div>
+    <div class="accordion" id="accordion-${g.id}" ondragover="onAccordionDragOver(event,'${g.id}')" ondrop="onAccordionDrop(event,'${g.id}')">${sectionHTML}</div>
     ${buildJSSection(g)}
   </div>`;
 }
@@ -991,21 +1083,29 @@ function buildChangesMenu(g) {
 function buildAccSection(g, sec, si) {
   const skey = `s${si}`;
   const elTag = sec.selector || sec.el?.tagName?.toLowerCase() || 'div';
-  return `<div class="acc-section" id="acc-${g.id}-${skey}">
+  const animBadge = sec.animation ? `<span class="anim-badge">✨ ${esc(sec.animation.type)}</span>` : '';
+  return `<div class="acc-section" id="acc-${g.id}-${skey}" draggable="true"
+      ondragstart="onSecDragStart(event,'${g.id}',${si})"
+      ondragend="onSecDragEnd(event)">
     <div class="acc-header" onclick="toggleAcc('${g.id}','${skey}')">
+      <span class="acc-drag-handle" title="Drag to reorder" ondragstart="event.stopPropagation()" onclick="event.stopPropagation()">⠿</span>
       <span class="acc-icon">${sec.icon}</span>
       <span class="acc-title">${esc(sec.label)}</span>
       <span class="acc-el-tag">${esc(elTag)}</span>
       <span class="acc-section-btns" id="sec-btns-${g.id}-${skey}" onclick="event.stopPropagation()">
-        <button class="acc-sec-btn add-btn" title="Add section" onclick="confirmSecAction('${g.id}','${skey}','add',this)">+</button>
+        <button class="acc-sec-btn add-btn" title="Duplicate section" onclick="confirmSecAction('${g.id}','${skey}','add',this)">+</button>
         <button class="acc-sec-btn remove-btn" title="Remove section" onclick="confirmSecAction('${g.id}','${skey}','remove',this)">–</button>
       </span>
       <span class="acc-chevron">▼</span>
     </div>
     <div class="acc-body">
       ${buildSectionFields(g, sec, si)}
-      <button class="full-code-btn" onclick="showSectionCode('${g.id}',${si})">⟨/⟩ Full Code</button>
-      <button class="style-btn" onclick="showSectionCSS('${g.id}',${si})">🎨 Style</button>
+      ${animBadge}
+      <div style="display:flex;flex-wrap:wrap;gap:0;margin-top:10px">
+        <button class="full-code-btn" style="margin-top:0" onclick="showSectionCode('${g.id}',${si})">⟨/⟩ Full Code</button>
+        <button class="style-btn" style="margin-top:0" onclick="showSectionCSS('${g.id}',${si})">🎨 Style</button>
+        <button class="animate-btn-trigger" style="margin-top:0" onclick="openAnimate('${g.id}',${si})">✨ Animate</button>
+      </div>
     </div>
   </div>`;
 }
@@ -1764,6 +1864,471 @@ function doFieldAction(gid, si, fkey, action, el) {
 }
 
 // ═══════════════════════════════════════════════════════════
+// SECTION DRAG-AND-DROP REORDER
+// ═══════════════════════════════════════════════════════════
+
+let _dragSrcGid = null, _dragSrcSi = null;
+
+function onSecDragStart(e, gid, si) {
+  _dragSrcGid = gid;
+  _dragSrcSi = si;
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.classList.add('dragging');
+}
+
+function onSecDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.acc-section').forEach(el => {
+    el.classList.remove('drag-over-top', 'drag-over-bottom');
+  });
+}
+
+function onAccordionDragOver(e, gid) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const target = e.target.closest('.acc-section');
+  document.querySelectorAll(`#accordion-${gid} .acc-section`).forEach(el => el.classList.remove('drag-over-top','drag-over-bottom'));
+  if (target) {
+    const rect = target.getBoundingClientRect();
+    const mid = rect.top + rect.height / 2;
+    target.classList.add(e.clientY < mid ? 'drag-over-top' : 'drag-over-bottom');
+  }
+}
+
+function onAccordionDrop(e, gid) {
+  e.preventDefault();
+  if (_dragSrcGid !== gid) return;
+  const g = tabGroups.find(x => x.id === gid);
+  if (!g) return;
+  const target = e.target.closest('.acc-section');
+  document.querySelectorAll(`#accordion-${gid} .acc-section`).forEach(el => el.classList.remove('drag-over-top','drag-over-bottom'));
+  if (!target || _dragSrcSi === null) return;
+
+  // Determine drop index from the target element's id
+  const m = target.id.match(/acc-[^-]+-s(\d+)$/);
+  if (!m) return;
+  let dropSi = parseInt(m[1]);
+  const rect = target.getBoundingClientRect();
+  const isBottom = e.clientY >= rect.top + rect.height / 2;
+  if (isBottom) dropSi++;
+
+  const fromSi = _dragSrcSi;
+  if (fromSi === dropSi || fromSi === dropSi - 1) return;
+
+  // Reorder sections and stateArr
+  const [sec] = g.sections.splice(fromSi, 1);
+  const [state] = g.stateArr.splice(fromSi, 1);
+  const insertAt = dropSi > fromSi ? dropSi - 1 : dropSi;
+  g.sections.splice(insertAt, 0, sec);
+  g.stateArr.splice(insertAt, 0, state);
+
+  _dragSrcSi = null;
+  rebuildChangesMenu(g);
+  markDirty(gid);
+}
+
+// ═══════════════════════════════════════════════════════════
+// ADD SECTION
+// ═══════════════════════════════════════════════════════════
+
+let _addSecGid = null, _addSecAfterIdx = -1;
+
+const SECTION_TEMPLATES = [
+  { id:'heading',   icon:'🔤', label:'Heading',     desc:'H1–H3 heading text',
+    html:'<section><h2 class="section-heading">New Heading</h2></section>' },
+  { id:'body',      icon:'📝', label:'Body Text',   desc:'Paragraph of text',
+    html:'<section class="body-section"><p>Add your body text here. You can write multiple sentences or a full paragraph.</p></section>' },
+  { id:'hero',      icon:'🦸', label:'Hero',        desc:'Full-width intro block',
+    html:'<section class="hero-section"><div class="hero-content"><h1>Hero Headline</h1><p>Subheading text goes here.</p><a href="#" class="btn-primary">Call to Action</a></div></section>' },
+  { id:'image',     icon:'🖼️', label:'Image',       desc:'Single image block',
+    html:'<section class="image-section"><img src="" alt="Image description" style="max-width:100%;height:auto;display:block;margin:0 auto"></section>' },
+  { id:'link',      icon:'🔗', label:'Link / CTA',  desc:'A single link or button',
+    html:'<section class="cta-section"><a href="#" class="cta-link">Click Here</a></section>' },
+  { id:'button',    icon:'🔘', label:'Button',      desc:'Styled action button',
+    html:'<section class="btn-section"><button class="action-btn">Button Label</button></section>' },
+  { id:'cards',     icon:'🃏', label:'Cards',       desc:'Grid of feature cards',
+    html:'<section class="cards-section"><div class="cards-grid"><div class="card"><h3>Card 1</h3><p>Description here.</p></div><div class="card"><h3>Card 2</h3><p>Description here.</p></div><div class="card"><h3>Card 3</h3><p>Description here.</p></div></div></section>' },
+  { id:'team',      icon:'👥', label:'Team',        desc:'Team member cards',
+    html:'<section class="team-section"><div class="team-grid"><div class="team-member"><img src="" alt="Member"><h3>Name</h3><p>Role</p></div></div></section>' },
+  { id:'gallery',   icon:'🖼️', label:'Gallery',     desc:'Image gallery / grid',
+    html:'<section class="gallery-section"><div class="gallery-grid"><img src="" alt=""><img src="" alt=""><img src="" alt=""></div></section>' },
+  { id:'testimonial',icon:'💬',label:'Testimonial', desc:'Quote / review block',
+    html:'<section class="testimonials-section"><div class="testimonial"><blockquote>"Quote text goes here."</blockquote><cite>— Author Name</cite></div></section>' },
+  { id:'stats',     icon:'📊', label:'Stats',       desc:'Key numbers / metrics',
+    html:'<section class="stats-section"><div class="stats-grid"><div class="stat"><span class="stat-number">100+</span><span class="stat-label">Clients</span></div><div class="stat"><span class="stat-number">5★</span><span class="stat-label">Rating</span></div></div></section>' },
+  { id:'faq',       icon:'❓', label:'FAQ',         desc:'Accordion Q&A list',
+    html:'<section class="faq-section"><div class="faq-item"><h4 class="faq-q">Question 1?</h4><p class="faq-a">Answer goes here.</p></div><div class="faq-item"><h4 class="faq-q">Question 2?</h4><p class="faq-a">Answer goes here.</p></div></section>' },
+  { id:'contact',   icon:'✉️', label:'Contact',     desc:'Contact form or info',
+    html:'<section class="contact-section"><h2>Contact Us</h2><form><input type="text" placeholder="Your Name"><input type="email" placeholder="Email"><textarea placeholder="Message"></textarea><button type="submit">Send</button></form></section>' },
+  { id:'navbar',    icon:'📌', label:'Nav Bar',     desc:'Navigation header',
+    html:'<header class="site-header"><nav class="nav-container"><a href="/" class="logo">Logo</a><ul class="nav-links"><li><a href="#">Home</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul></nav></header>' },
+  { id:'footer',    icon:'🏁', label:'Footer',      desc:'Page footer block',
+    html:'<footer class="site-footer"><p>&copy; 2025. All rights reserved.</p></footer>' },
+  { id:'divider',   icon:'〰️', label:'Divider',     desc:'Horizontal rule / spacer',
+    html:'<div class="section-divider" style="padding:24px 0"><hr style="border:none;border-top:1px solid #e4e4e7"></div>' },
+  { id:'custom',    icon:'✏️', label:'Custom HTML', desc:'Write your own HTML',
+    html:'<section class="custom-section"><!-- Add your HTML here --></section>' },
+];
+
+function openAddSection(gid, afterIdx) {
+  _addSecGid = gid;
+  _addSecAfterIdx = afterIdx;
+  const body = document.getElementById('add-sec-body');
+  body.innerHTML = SECTION_TEMPLATES.map(t => `
+    <div class="sec-type-card" onclick="insertNewSection('${t.id}')">
+      <span class="stc-icon">${t.icon}</span>
+      <span class="stc-label">${t.label}</span>
+      <span class="stc-desc">${t.desc}</span>
+    </div>`).join('');
+  document.getElementById('add-sec-overlay').classList.add('open');
+}
+
+function closeAddSection() {
+  document.getElementById('add-sec-overlay').classList.remove('open');
+  _addSecGid = null;
+}
+
+function insertNewSection(templateId) {
+  const tmpl = SECTION_TEMPLATES.find(t => t.id === templateId);
+  if (!tmpl) return;
+  const g = tabGroups.find(x => x.id === _addSecGid);
+  if (!g) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = tmpl.html.trim();
+  const newEl = wrapper.firstElementChild;
+  if (!newEl) return;
+
+  // Build a minimal section descriptor
+  const newSec = {
+    id: `custom-${Date.now()}`,
+    type: templateId,
+    icon: tmpl.icon,
+    label: tmpl.label,
+    el: newEl,
+    outerHTML: newEl.outerHTML,
+    fields: extractSectionFields({ type: templateId, el: newEl }),
+  };
+  const insertAt = _addSecAfterIdx < 0 ? g.sections.length : _addSecAfterIdx + 1;
+  g.sections.splice(insertAt, 0, newSec);
+
+  // Build state for the new section
+  const stateEntry = buildInitialState([newSec])[0];
+  g.stateArr.splice(insertAt, 0, stateEntry);
+
+  closeAddSection();
+  rebuildChangesMenu(g);
+  markDirty(_addSecGid);
+
+  // Auto-open the new accordion
+  setTimeout(() => {
+    const skey = `s${insertAt}`;
+    const acc = document.getElementById(`acc-${g.id}-${skey}`);
+    if (acc) { acc.classList.add('open'); acc.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+  }, 80);
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANIMATE SECTION
+// ═══════════════════════════════════════════════════════════
+
+let _animGid = null, _animSi = null, _animSelected = null;
+
+const ANIM_DEFS = [
+  {
+    id: 'ticker',
+    icon: '📰',
+    title: 'Ticker Scroll',
+    desc: 'Slowly scrolls content horizontally like a news ticker.',
+    config: [
+      { key: 'speed', label: 'Speed (px/s)', type: 'number', default: '60', placeholder: '60' },
+      { key: 'direction', label: 'Direction', type: 'select', options: ['left','right'], default: 'left' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var el=document.querySelector(${JSON.stringify(sel)});
+  if(!el) return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='overflow:hidden;white-space:nowrap;width:100%';
+  var inner=document.createElement('div');
+  inner.style.cssText='display:inline-block;white-space:nowrap;animation:cfTicker_${Date.now()} linear infinite';
+  inner.innerHTML=el.innerHTML+el.innerHTML;
+  wrap.appendChild(inner);
+  el.innerHTML='';el.appendChild(wrap);
+  var style=document.createElement('style');
+  style.textContent='@keyframes cfTicker_${Date.now()}{from{transform:translateX(0)}to{transform:translateX(-50%)}}'+
+    '[data-cf-ticker]{animation-duration:${cfg.speed?Math.round(10000/+cfg.speed)/10:10}s!important;animation-direction:${cfg.direction==='right'?'reverse':'normal'}!important}';
+  document.head.appendChild(style);
+  inner.setAttribute('data-cf-ticker','1');
+})();`,
+  },
+  {
+    id: 'slideshow',
+    icon: '🎞️',
+    title: 'Slideshow',
+    desc: 'Turns child items into an automatic slideshow with prev/next buttons.',
+    config: [
+      { key: 'interval', label: 'Interval (ms)', type: 'number', default: '3000', placeholder: '3000' },
+      { key: 'transition', label: 'Transition', type: 'select', options: ['fade','slide'], default: 'fade' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var sec=document.querySelector(${JSON.stringify(sel)});
+  if(!sec) return;
+  var items=[].slice.call(sec.children);
+  if(items.length<2) return;
+  var cur=0;
+  var wrapper=document.createElement('div');
+  wrapper.style.cssText='position:relative;overflow:hidden';
+  items.forEach(function(item,i){
+    item.style.cssText+='position:absolute;top:0;left:0;width:100%;transition:opacity .5s;opacity:'+(i===0?'1':'0');
+    wrapper.appendChild(item);
+  });
+  var maxH=Math.max.apply(null,items.map(function(i){return i.offsetHeight||200}));
+  wrapper.style.height=maxH+'px';
+  var nav=document.createElement('div');
+  nav.style.cssText='position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:10';
+  function show(n){items[cur].style.opacity='0';cur=(n+items.length)%items.length;items[cur].style.opacity='1';}
+  var prev=document.createElement('button');
+  prev.textContent='‹';prev.style.cssText='background:rgba(0,0,0,.4);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:18px';
+  var next=document.createElement('button');
+  next.textContent='›';next.style.cssText=prev.style.cssText;
+  prev.onclick=function(){show(cur-1);};next.onclick=function(){show(cur+1);};
+  nav.appendChild(prev);nav.appendChild(next);
+  wrapper.appendChild(nav);
+  sec.appendChild(wrapper);
+  setInterval(function(){show(cur+1);},${+cfg.interval||3000});
+})();`,
+  },
+  {
+    id: 'illuminate',
+    icon: '✨',
+    title: 'Illuminate on Hover',
+    desc: 'Adds a glowing highlight effect when hovering over the section.',
+    config: [
+      { key: 'color', label: 'Glow Color', type: 'text', default: '#6366f1', placeholder: '#6366f1' },
+      { key: 'size', label: 'Glow Size (px)', type: 'number', default: '60', placeholder: '60' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var el=document.querySelector(${JSON.stringify(sel)});
+  if(!el) return;
+  el.style.transition='box-shadow .3s ease';
+  el.addEventListener('mouseenter',function(){
+    el.style.boxShadow='0 0 ${+cfg.size||60}px ${cfg.color||'#6366f1'}44, inset 0 0 ${Math.round((+cfg.size||60)/2)}px ${cfg.color||'#6366f1'}22';
+  });
+  el.addEventListener('mouseleave',function(){el.style.boxShadow='none';});
+})();`,
+  },
+  {
+    id: 'readmore',
+    icon: '📖',
+    title: 'Read More Collapse',
+    desc: 'Collapses the section to show only the first N items, with a "Read More" button.',
+    config: [
+      { key: 'count', label: 'Items to show', type: 'number', default: '3', placeholder: '3' },
+      { key: 'label', label: 'Button label', type: 'text', default: 'Read More', placeholder: 'Read More' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var sec=document.querySelector(${JSON.stringify(sel)});
+  if(!sec) return;
+  var items=[].slice.call(sec.children);
+  var n=${+cfg.count||3};
+  items.slice(n).forEach(function(el){el.style.display='none';});
+  if(items.length<=n) return;
+  var btn=document.createElement('button');
+  btn.textContent=${JSON.stringify(cfg.label||'Read More')};
+  btn.style.cssText='display:block;margin:12px auto;padding:8px 24px;border:1px solid currentColor;border-radius:6px;cursor:pointer;background:transparent;font-size:14px;opacity:.8';
+  var open=false;
+  btn.onclick=function(){
+    open=!open;
+    items.slice(n).forEach(function(el){el.style.display=open?'':'none';});
+    btn.textContent=open?'Show Less':${JSON.stringify(cfg.label||'Read More')};
+  };
+  sec.appendChild(btn);
+})();`,
+  },
+  {
+    id: 'parallax',
+    icon: '🏔️',
+    title: 'Parallax Scroll',
+    desc: 'Background moves at a slower rate than content as you scroll.',
+    config: [
+      { key: 'speed', label: 'Speed (0.1–0.9)', type: 'number', default: '0.4', placeholder: '0.4' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var el=document.querySelector(${JSON.stringify(sel)});
+  if(!el) return;
+  el.style.backgroundAttachment='fixed';
+  window.addEventListener('scroll',function(){
+    var rect=el.getBoundingClientRect();
+    var offset=window.scrollY*${+cfg.speed||0.4};
+    el.style.backgroundPositionY=offset+'px';
+  });
+})();`,
+  },
+  {
+    id: 'fadein',
+    icon: '🌅',
+    title: 'Fade In on Scroll',
+    desc: 'Section fades in smoothly when it scrolls into view.',
+    config: [
+      { key: 'duration', label: 'Duration (ms)', type: 'number', default: '700', placeholder: '700' },
+      { key: 'offset', label: 'Offset (px)', type: 'number', default: '60', placeholder: '60' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var el=document.querySelector(${JSON.stringify(sel)});
+  if(!el) return;
+  el.style.cssText+='opacity:0;transform:translateY(${+cfg.offset||60}px);transition:opacity ${+cfg.duration||700}ms ease,transform ${+cfg.duration||700}ms ease';
+  var obs=new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting){el.style.opacity='1';el.style.transform='translateY(0)';obs.disconnect();}
+  },{threshold:0.15});
+  obs.observe(el);
+})();`,
+  },
+  {
+    id: 'counter',
+    icon: '🔢',
+    title: 'Animated Counter',
+    desc: 'Counts up numbers in the section when scrolled into view.',
+    config: [
+      { key: 'duration', label: 'Duration (ms)', type: 'number', default: '1500', placeholder: '1500' },
+    ],
+    buildJS: (cfg, sel) => `(function(){
+  var sec=document.querySelector(${JSON.stringify(sel)});
+  if(!sec) return;
+  function animateNum(el){
+    var target=parseFloat(el.textContent.replace(/[^0-9.]/g,''));
+    if(isNaN(target)) return;
+    var prefix=el.textContent.match(/^[^0-9]*/)[0];
+    var suffix=el.textContent.match(/[^0-9.]*$/)[0];
+    var start=0,dur=${+cfg.duration||1500},startTime=null;
+    function step(ts){
+      if(!startTime) startTime=ts;
+      var p=Math.min((ts-startTime)/dur,1);
+      el.textContent=prefix+Math.round(p*target)+suffix;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var nums=sec.querySelectorAll('[class*="number"],[class*="stat"],[class*="count"]');
+  var obs=new IntersectionObserver(function(e){
+    if(e[0].isIntersecting){nums.forEach(animateNum);obs.disconnect();}
+  },{threshold:0.3});
+  obs.observe(sec);
+})();`,
+  },
+];
+
+function openAnimate(gid, si) {
+  _animGid = gid;
+  _animSi = si;
+  _animSelected = null;
+  const g = tabGroups.find(x => x.id === gid);
+  const sec = g?.sections[+si];
+  document.getElementById('animate-title').textContent = `✨ Animate — ${sec?.icon||''} ${sec?.label||'Section'}`;
+  const currentAnim = sec?.animation?.type || null;
+
+  const body = document.getElementById('animate-body');
+  body.innerHTML = ANIM_DEFS.map(a => {
+    const isCurrent = currentAnim === a.id;
+    const cfgFields = a.config.map(c => {
+      const savedVal = sec?.animation?.config?.[c.key] ?? c.default;
+      if (c.type === 'select') {
+        return `<div class="anim-cfg-row"><span class="anim-cfg-label">${c.label}</span>
+          <select class="anim-cfg-input" data-anim="${a.id}" data-key="${c.key}">
+            ${c.options.map(o=>`<option value="${o}"${o===savedVal?' selected':''}>${o}</option>`).join('')}
+          </select></div>`;
+      }
+      return `<div class="anim-cfg-row"><span class="anim-cfg-label">${c.label}</span>
+        <input class="anim-cfg-input" type="${c.type}" value="${savedVal}" placeholder="${c.placeholder||''}" data-anim="${a.id}" data-key="${c.key}"></div>`;
+    }).join('');
+    return `<div class="anim-option${isCurrent?' selected':''}" id="anim-opt-${a.id}" onclick="selectAnim('${a.id}')">
+      <span class="anim-option-icon">${a.icon}</span>
+      <div class="anim-option-info">
+        <div class="anim-option-title">${a.title}${isCurrent?' <span style="font-size:10px;color:#a5b4fc">(active)</span>':''}</div>
+        <div class="anim-option-desc">${a.desc}</div>
+        <div class="anim-option-config">${cfgFields}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (currentAnim) selectAnim(currentAnim);
+  document.getElementById('animate-overlay').classList.add('open');
+}
+
+function selectAnim(id) {
+  document.querySelectorAll('.anim-option').forEach(el => el.classList.remove('selected'));
+  const opt = document.getElementById('anim-opt-' + id);
+  if (opt) opt.classList.add('selected');
+  _animSelected = id;
+}
+
+function closeAnimate() {
+  document.getElementById('animate-overlay').classList.remove('open');
+  _animGid = null; _animSi = null; _animSelected = null;
+}
+
+function applyAnimation() {
+  if (!_animSelected) { alert('Please choose an animation effect.'); return; }
+  const g = tabGroups.find(x => x.id === _animGid);
+  if (!g) return;
+  const sec = g.sections[+_animSi];
+  if (!sec) return;
+  const def = ANIM_DEFS.find(a => a.id === _animSelected);
+  if (!def) return;
+
+  // Collect config values
+  const cfg = {};
+  document.querySelectorAll(`.anim-cfg-input[data-anim="${_animSelected}"]`).forEach(inp => {
+    cfg[inp.dataset.key] = inp.value;
+  });
+
+  // Build a CSS selector for the section element
+  const el = sec.el;
+  let sel = '';
+  if (el) {
+    if (el.id) sel = '#' + el.id;
+    else if (el.className) {
+      const cls = el.className.trim().split(/\s+/)[0];
+      sel = el.tagName.toLowerCase() + '.' + cls;
+    } else {
+      sel = el.tagName.toLowerCase();
+    }
+  }
+
+  // Store animation on the section
+  sec.animation = { type: _animSelected, config: cfg, selector: sel };
+
+  // Inject the animation JS into the document's script (appended to end of body logic)
+  injectAnimationScript(g, sec, def, cfg, sel);
+
+  rebuildChangesMenu(g);
+  markDirty(_animGid);
+  closeAnimate();
+}
+
+function removeAnimation() {
+  const g = tabGroups.find(x => x.id === _animGid);
+  if (!g) return;
+  const sec = g.sections[+_animSi];
+  if (sec) delete sec.animation;
+  rebuildChangesMenu(g);
+  markDirty(_animGid);
+  closeAnimate();
+}
+
+function injectAnimationScript(g, sec, def, cfg, sel) {
+  // Build the JS snippet
+  const js = def.buildJS(cfg, sel);
+  const marker = `/* cf-anim-${sec.id} */`;
+
+  // Remove old animation for this section if it exists
+  const cleanedHTML = g.originalHTML.replace(new RegExp(`\\/\\* cf-anim-${sec.id} \\*\\/[\\s\\S]*?\\/\\* end-cf-anim \\*\\/`, 'g'), '');
+
+  // Inject before </body>
+  const snippet = `\n<script>${marker}\ndocument.addEventListener('DOMContentLoaded',function(){\n${js}\n});\n/* end-cf-anim */\n<\/script>`;
+  g.originalHTML = cleanedHTML.replace(/<\/body>/i, snippet + '\n</body>');
+}
+
+// ═══════════════════════════════════════════════════════════
 // FULL CODE OVERLAY
 // ═══════════════════════════════════════════════════════════
 
@@ -2276,7 +2841,7 @@ document.addEventListener('keydown', e => {
   if (mod && e.key==='s'){ e.preventDefault(); saveFile(); }
   if (mod && e.key==='o'){ e.preventDefault(); openFilePicker(); }
   if (mod && e.key==='f'){ e.preventDefault(); openFind(); }
-  if (e.key==='Escape'){ closeAllMenus(); closeFind(); closeModal(); closeCodeOverlay(); }
+  if (e.key==='Escape'){ closeAllMenus(); closeFind(); closeModal(); closeCodeOverlay(); closeAddSection(); closeAnimate(); }
 });
 
 // ═══════════════════════════════════════════════════════════
